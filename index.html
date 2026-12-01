@@ -334,52 +334,27 @@
             <span id="btn-single-label">Chụp Riêng Ô 1 (5s)</span>
           </button>
         </div>
-      </div>
 
-      <hr class="border-[#332823]" />
-
-      <!-- BƯỚC 3: MÀU SẮC BÁO & CĂN CHỈNH ẢNH -->
-      <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs sm:text-sm font-bold tracking-wider uppercase text-[#e6ddd3]">
-            3. MÀU SẮC BÁO &amp; CĂN CHỈNH ẢNH
-          </h2>
-          <button type="button" onclick="resetActiveSlotTransform()" class="text-xs text-[#b5a79c] hover:text-amber-300 underline underline-offset-2">
-            Đặt lại vị trí
-          </button>
-        </div>
-
-        <!-- 4 Bộ lọc màu báo -->
-        <div class="grid grid-cols-4 gap-2">
-          <button type="button" onclick="setFilter('vintage')" id="filter-vintage" class="filter-btn py-2 px-2 rounded-xl text-xs font-semibold transition border">
-            Báo Cổ
-          </button>
-          <button type="button" onclick="setFilter('bw')" id="filter-bw" class="filter-btn py-2 px-2 rounded-xl text-xs font-semibold transition border">
-            Đen Trắng
-          </button>
-          <button type="button" onclick="setFilter('warm')" id="filter-warm" class="filter-btn py-2 px-2 rounded-xl text-xs font-semibold transition border">
-            Ấm Áp
-          </button>
-          <button type="button" onclick="setFilter('original')" id="filter-original" class="filter-btn py-2 px-2 rounded-xl text-xs font-semibold transition border">
-            Ảnh Gốc
-          </button>
-        </div>
-
-        <!-- Thanh thu phóng ảnh trong ô đang chọn -->
-        <div class="bg-[#181311] border border-[#332823] rounded-xl p-3 space-y-2">
-          <div class="flex items-center justify-between text-xs">
-            <span id="zoom-slot-label" class="text-[#c7b9ae]">Thu phóng Ô 1 (kéo ảnh trong Ô 1)</span>
-            <span id="zoom-value-label" class="font-bold text-white">100%</span>
+        <!-- BĂNG XEM LẠI ẢNH VỪA CHỤP (REVIEW & CHỤP LẠI TỪNG KHUNG) -->
+        <div id="review-captured-strip" class="bg-[#181311] border border-[#362b26] rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-eye"></i>
+              <span>Xem Lại Ảnh Vừa Chụp</span>
+            </span>
+            <button
+              type="button"
+              onclick="retakeCurrentReviewSlot()"
+              class="px-2.5 py-1 rounded-lg bg-amber-600/20 hover:bg-amber-600/35 text-amber-200 border border-amber-500/40 text-[11px] font-bold flex items-center gap-1 transition"
+            >
+              <i class="fa-solid fa-rotate-left"></i>
+              <span id="btn-retake-slot-label">Chụp Lại Ô 1 (5s)</span>
+            </button>
           </div>
-          <input
-            type="range"
-            id="zoom-slider"
-            min="100"
-            max="250"
-            value="100"
-            class="custom-slider"
-            oninput="updateSlotZoom(this.value)"
-          />
+
+          <div id="review-thumbnails-row" class="grid grid-cols-4 gap-2">
+            <!-- Các thumbnail xem lại từng ô sẽ được render bằng JS -->
+          </div>
         </div>
       </div>
 
@@ -742,7 +717,7 @@
     var folderId = "1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow";
     var folder = DriveApp.getFolderById(folderId);
     var base64Data = data.image.indexOf(",") > -1 ? data.image.split(",")[1] : data.image;
-    var blob = Utilities.newBlob(Utilities.base64Decode(base64Data), "image/png", data.filename || ("Photobooth-HTTL Trung Tín-" + Date.now() + ".png"));
+    var blob = Utilities.newBlob(Utilities.base64Decode(base64Data), "image/png", data.filename || ("bao-giang-sinh-" + Date.now() + ".png"));
     var file = folder.createFile(blob);
     try {
       file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -778,6 +753,14 @@ function doGet(e) {
     const DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=sharing";
     const DEFAULT_GAS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzxGC-htvdqewCtNEdAulEDBJLEIpd07Om_ppuqdALtg8gh3fDIRChnYYP9m2D7qFvewA/exec";
     const STORAGE_KEY_GAS = "httl_trungtin_gas_url";
+    const STORAGE_KEY_EXPORT_COUNTER = "httl_trungtin_export_counter";
+
+    function buildCleanFilename(extension = "png") {
+      const currentCount = parseInt(localStorage.getItem(STORAGE_KEY_EXPORT_COUNTER) || "0", 10) + 1;
+      localStorage.setItem(STORAGE_KEY_EXPORT_COUNTER, String(currentCount));
+      const suffix = currentCount === 1 ? "" : ` (${currentCount})`;
+      return `Photobooth-HTTL Trung Tín${suffix}.${extension}`;
+    }
 
     function getActiveGasUrl() {
       const saved = (localStorage.getItem(STORAGE_KEY_GAS) || "").trim();
@@ -948,6 +931,7 @@ function doGet(e) {
       document.getElementById("layout-badge").textContent = `${count} Khung`;
       document.getElementById("btn-sequence-label").textContent = `Chụp Tự Động ${count} Khung (5s)`;
       updateSlotButtonsUI();
+      renderReviewStrip();
       renderPaperPhotoGrid();
     }
 
@@ -957,17 +941,31 @@ function doGet(e) {
       }
       state.activeSlot = index;
       updateSlotButtonsUI();
+      renderReviewStrip();
       renderPaperPhotoGrid();
     }
 
     function updateSlotButtonsUI() {
       document.getElementById("active-slot-label").textContent = `Khung ${state.activeSlot + 1} / ${state.layout}`;
       document.getElementById("btn-single-label").textContent = `Chụp Riêng Ô ${state.activeSlot + 1} (5s)`;
+      const retakeLabel = document.getElementById("btn-retake-slot-label");
+      if (retakeLabel) {
+        retakeLabel.textContent = `Chụp Lại Ô ${state.activeSlot + 1} (5s)`;
+      }
 
       const currentZoom = Math.round(state.slots[state.activeSlot].zoom * 100);
-      document.getElementById("zoom-slot-label").textContent = `Thu phóng Ô ${state.activeSlot + 1} (kéo ảnh trong Ô ${state.activeSlot + 1})`;
-      document.getElementById("zoom-value-label").textContent = `${currentZoom}%`;
-      document.getElementById("zoom-slider").value = currentZoom;
+      const zoomSlotLabel = document.getElementById("zoom-slot-label");
+      const zoomValueLabel = document.getElementById("zoom-value-label");
+      const zoomSlider = document.getElementById("zoom-slider");
+      if (zoomSlotLabel) {
+        zoomSlotLabel.textContent = `Thu phóng Ô ${state.activeSlot + 1} (kéo ảnh trong Ô ${state.activeSlot + 1})`;
+      }
+      if (zoomValueLabel) {
+        zoomValueLabel.textContent = `${currentZoom}%`;
+      }
+      if (zoomSlider) {
+        zoomSlider.value = currentZoom;
+      }
 
       for (let i = 0; i < 4; i++) {
         const btn = document.getElementById(`slot-btn-${i}`);
@@ -1183,6 +1181,7 @@ function doGet(e) {
       state.filter = filterName;
       ["vintage", "bw", "warm", "original"].forEach((key) => {
         const btn = document.getElementById(`filter-${key}`);
+        if (!btn) return;
         if (key === filterName) {
           btn.className = "filter-btn py-2 px-2 rounded-xl text-xs font-bold transition border bg-[#8c1d1d] border-[#c23b3b] text-white shadow";
         } else {
@@ -1347,10 +1346,66 @@ function doGet(e) {
       img.onload = () => {
         state.slots[slotIndex] = { img, zoom: 1, offsetX: 0, offsetY: 0 };
         updateSlotButtonsUI();
+        renderReviewStrip();
         renderPaperPhotoGrid();
       };
       img.src = tempCanvas.toDataURL("image/png");
       triggerFlashEffect();
+    }
+
+    // Xem lại ảnh vừa chụp theo từng ô & chụp lại nhanh ô đang chọn
+    function renderReviewStrip() {
+      const row = document.getElementById("review-thumbnails-row");
+      if (!row) return;
+      row.innerHTML = "";
+
+      for (let i = 0; i < 4; i++) {
+        const isInLayout = i < state.layout;
+        const isActive = i === state.activeSlot;
+        const slot = state.slots[i];
+
+        const box = document.createElement("div");
+        box.className = `relative aspect-[4/3] rounded-lg overflow-hidden border transition cursor-pointer flex items-center justify-center ${
+          isActive
+            ? "border-amber-400 ring-2 ring-amber-400/40 bg-[#261e1a]"
+            : isInLayout
+              ? "border-[#3d312c] bg-[#1e1815] hover:border-[#6e594f]"
+              : "border-[#28201c] bg-[#14100e] opacity-40"
+        }`;
+        box.onclick = () => {
+          if (state.isCountingDown) return;
+          selectSlot(i);
+        };
+
+        if (slot.img) {
+          const thumb = document.createElement("img");
+          thumb.src = slot.img.src;
+          thumb.alt = `Ảnh Ô ${i + 1}`;
+          thumb.className = `w-full h-full object-cover ${getFilterClass()}`;
+          thumb.style.transform = `translate(${slot.offsetX * 0.25}px, ${slot.offsetY * 0.25}px) scale(${slot.zoom})`;
+          box.appendChild(thumb);
+        } else {
+          const emptyText = document.createElement("span");
+          emptyText.className = "text-[10px] text-[#8f7f73] font-medium";
+          emptyText.textContent = isInLayout ? "Chưa chụp" : "Ẩn";
+          box.appendChild(emptyText);
+        }
+
+        const label = document.createElement("span");
+        label.className = `absolute top-1 left-1 px-1.5 py-0.2 rounded text-[9px] font-extrabold ${
+          isActive ? "bg-amber-500 text-stone-950" : "bg-black/75 text-stone-200"
+        }`;
+        label.textContent = `Ô ${i + 1}`;
+        box.appendChild(label);
+
+        row.appendChild(box);
+      }
+    }
+
+    async function retakeCurrentReviewSlot() {
+      if (state.isCountingDown) return;
+      showToast(`Chuẩn bị chụp lại Ô ${state.activeSlot + 1} trong 5 giây...`, "info");
+      await startSingleSlotCountdown();
     }
 
     // Chụp chuỗi tự động từ Ô 1 đến Ô cuối cùng (mỗi ô 5s)
@@ -1415,6 +1470,7 @@ function doGet(e) {
               setLayout(targetIndex + 1);
             } else {
               updateSlotButtonsUI();
+              renderReviewStrip();
               renderPaperPhotoGrid();
             }
           };
@@ -1432,6 +1488,7 @@ function doGet(e) {
         state.slots[i] = { img: null, zoom: 1, offsetX: 0, offsetY: 0 };
       }
       selectSlot(0);
+      renderReviewStrip();
       showToast("Đã xóa toàn bộ ảnh trên các khung.", "info");
     }
 
@@ -1750,9 +1807,7 @@ function doGet(e) {
       try {
         const dataUrl = renderNewspaperToCanvas();
         const sigRaw = document.getElementById("input-signature").value.trim() || "khach-hang";
-        const slug = sigRaw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-        const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-        const filename = `Photobooth-HTTL Trung Tín-${slug || "guest"}-${timestamp}.png`;
+        const filename = buildCleanFilename("png");
 
         state.lastExportDataUrl = dataUrl;
         state.lastExportFilename = filename;
@@ -1865,7 +1920,7 @@ function doGet(e) {
       if (!state.lastExportDataUrl) return;
       const a = document.createElement("a");
       a.href = state.lastExportDataUrl;
-      a.download = state.lastExportFilename || "Photobooth-HTTL Trung Tín.png";
+      a.download = state.lastExportFilename || "bao-giang-sinh-trung-tin.png";
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -2054,6 +2109,7 @@ function doGet(e) {
       await initDatabase();
       setLayout(1);
       setFilter("vintage");
+      renderReviewStrip();
       syncTextsToPaper();
     });
   </script>
