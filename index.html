@@ -3,2473 +3,1947 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tin Lành Giáng Sinh 2026 — Hội Thánh Tin Lành Trung Tín</title>
-
+  <title>Photobooth Tin Lành Giáng Sinh • Hội Thánh Tin Lành Trung Tín</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts tiếng Việt chuẩn báo chí cổ điển -->
+  <!-- Google Fonts: Playfair Display, Be Vietnam Pro, Lora -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,600&display=swap" rel="stylesheet" />
-
-  <!-- Thư viện tạo mã QR (kèm bộ vẽ dự phòng thuần JS nếu mạng chặn) -->
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet" />
+  <!-- QRCodeJS Library -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <!-- Thư viện nén file ZIP cho trang Quản Trị -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <style>
     :root {
-      --paper-bg: #F7F3E8;
-      --paper-frame: #DFD7C5;
-      --ink-black: #1C1B18;
-      --crimson-red: #8B1E1E;
-      --line-gray: #B8B09E;
+      --bg-dark: #181311;
+      --panel-dark: #231c19;
+      --card-dark: #2d2420;
+      --border-dark: #3d312c;
+      --accent-red: #8c1d1d;
+      --accent-red-hover: #a62424;
+      --paper-bg: #f6f2e9;
+      --paper-ink: #1c1917;
+      --paper-red: #8b1e1e;
+      --slot-placeholder: #d9cfbe;
     }
 
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #24201B;
-      color: #F7F3E8;
-      margin: 0;
-      padding: 0;
+      background-color: var(--bg-dark);
+      color: #f3ede6;
+      font-family: 'Be Vietnam Pro', sans-serif;
       overflow-x: hidden;
     }
 
-    .font-masthead {
+    .font-newspaper-title {
       font-family: 'Playfair Display', Georgia, serif;
     }
 
-    .font-editorial {
+    .font-newspaper-serif {
       font-family: 'Lora', Georgia, serif;
     }
 
-    /* Tờ báo cổ điển tỷ lệ 3:4 */
+    /* Thanh cuộn tinh tế */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1a1513;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #473933;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #665249;
+    }
+
+    /* Tờ báo trang nhất */
     .newspaper-sheet {
       background-color: var(--paper-bg);
-      background-image:
-        radial-gradient(rgba(139, 120, 90, 0.06) 1px, transparent 0),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.22), rgba(220, 210, 190, 0.14));
-      background-size: 20px 20px, 100% 100%;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-      color: var(--ink-black);
-      aspect-ratio: 3 / 4;
-      width: 100%;
-      max-width: 640px;
-      position: relative;
+      background-image: radial-gradient(rgba(120, 100, 80, 0.06) 1px, transparent 0);
+      background-size: 16px 16px;
+      color: var(--paper-ink);
+      box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.75);
       user-select: none;
     }
 
-    .newspaper-outer-border {
-      border: 2px solid var(--ink-black);
-      padding: 4px;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .newspaper-inner-border {
-      border: 1px solid var(--ink-black);
-      padding: 14px 20px 12px 20px;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    @media (max-width: 640px) {
-      .newspaper-inner-border {
-        padding: 10px 12px 8px 12px;
-      }
-    }
-
-    .photo-stage {
-      background-color: var(--paper-frame);
-      border: 2px solid var(--ink-black);
-      position: relative;
-      overflow: hidden;
-      width: 100%;
-      aspect-ratio: 16 / 10.6;
-      touch-action: none;
-    }
-
-    .photo-cell {
-      position: relative;
-      overflow: hidden;
-      background-color: var(--paper-frame);
-      cursor: grab;
-      user-select: none;
-      touch-action: none;
-    }
-
-    .photo-cell:active {
-      cursor: grabbing;
-    }
-
-    .photo-cell.cell-selected {
-      box-shadow: inset 0 0 0 3px #8B1E1E;
-    }
-
-    @keyframes flashEffect {
-      0% { opacity: 0.92; }
-      100% { opacity: 0; }
-    }
-
-    .flash-anim {
-      animation: flashEffect 0.42s ease-out forwards;
-    }
-
-    /* Bộ lọc màu tờ báo */
+    /* Hiệu ứng màu sắc ảnh trên báo */
     .filter-vintage {
-      filter: sepia(0.24) contrast(1.06) brightness(0.98) saturate(0.85);
+      filter: sepia(0.28) contrast(1.06) brightness(0.98) saturate(0.82);
     }
     .filter-bw {
-      filter: grayscale(1) contrast(1.18) brightness(1.02);
+      filter: grayscale(1) contrast(1.18) brightness(0.98);
     }
     .filter-warm {
-      filter: sepia(0.14) saturate(1.12) contrast(1.04) brightness(1.02);
+      filter: sepia(0.16) saturate(1.15) brightness(1.03) contrast(1.03);
     }
-    .filter-natural {
+    .filter-original {
       filter: none;
     }
 
-    /* Chế độ in */
-    @media print {
-      body * {
-        visibility: hidden !important;
-      }
-      #printContainer, #printContainer * {
-        visibility: visible !important;
-      }
-      #printContainer {
-        position: fixed !important;
-        inset: 0 !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        background: #FFFFFF !important;
-      }
-      #printContainer img {
-        max-width: 100% !important;
-        max-height: 100% !important;
-        object-fit: contain !important;
-      }
+    /* Khung ảnh trên mặt báo */
+    .photo-slot {
+      background-color: var(--slot-placeholder);
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      transition: box-shadow 0.2s ease;
+    }
+    .photo-slot:active {
+      cursor: grabbing;
+    }
+    .photo-slot.slot-active {
+      outline: 3px solid #991b1b;
+      outline-offset: -3px;
+    }
+
+    /* Thanh trượt range màu đỏ rượu vang */
+    input[type="range"].custom-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #e5ded5;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].custom-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #8c1d1d;
+      cursor: pointer;
+      border: 2px solid #f6f2e9;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+
+    /* Hiệu ứng chớp đèn flash khi chụp */
+    @keyframes cameraFlash {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+    .flash-overlay {
+      animation: cameraFlash 0.45s ease-out forwards;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Vùng in riêng biệt -->
-  <div id="printContainer" class="hidden">
-    <img id="printImg" src="" alt="In Báo Giáng Sinh" />
-  </div>
+  <!-- Hộp thông báo Toast thay thế alert() -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Thanh tiêu đề ứng dụng -->
-  <header class="bg-[#191613] border-b border-[#373027] px-4 py-3 sticky top-0 z-40 shadow">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+  <!-- Hiệu ứng Flash toàn màn hình khi chụp -->
+  <div id="screen-flash" class="fixed inset-0 bg-white pointer-events-none opacity-0 z-50"></div>
+
+  <!-- HEADER TRÊN CÙNG -->
+  <header class="bg-[#1c1614] border-b border-[#332823] px-4 sm:px-6 py-3 sticky top-0 z-40">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Tiêu đề -->
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-[#8B1E1E] flex items-center justify-center text-white font-masthead font-bold text-lg">
-          ✝
+        <div class="w-10 h-10 rounded-xl bg-[#8c1d1d] flex items-center justify-center shadow-lg border border-[#b53333]/40 shrink-0">
+          <i class="fa-solid fa-cross text-white text-lg"></i>
         </div>
         <div>
-          <h1 class="font-masthead font-bold text-base sm:text-lg text-[#F7F3E8] leading-tight">
+          <h1 class="font-newspaper-title font-bold text-base sm:text-lg tracking-wide text-[#f6f1ea] leading-tight">
             PHOTOBOOTH TIN LÀNH GIÁNG SINH
           </h1>
-          <p class="text-xs text-[#C7BFA9]">Hội Thánh Tin Lành Trung Tín • Giáng Sinh 2026</p>
+          <p class="text-xs text-[#b5a79c]">
+            Hội Thánh Tin Lành Trung Tín • Giáng Sinh 2026
+          </p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <a href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=drive_link"
-          target="_blank" rel="noopener noreferrer"
-          class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-900/60 hover:bg-amber-800/80 text-amber-200 border border-amber-700/60 transition flex items-center gap-1.5">
-          <span>📁</span>
-          <span class="hidden sm:inline">Thư Mục Lưu Ảnh</span>
+      <!-- Các nút điều hướng bên phải -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <a
+          href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=sharing"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-3 py-2 rounded-xl bg-[#7c4d19] hover:bg-[#945d1f] text-[#fde6c4] text-xs sm:text-sm font-medium flex items-center gap-2 transition shadow-sm border border-[#a86c28]/40"
+          title="Mở thư mục Google Drive lưu ảnh Photobooth"
+        >
+          <i class="fa-solid fa-folder-open text-amber-300"></i>
+          <span>Thư Mục Lưu Ảnh</span>
         </a>
-        <button type="button" onclick="openArchiveDrawer()"
-          class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#2E2821] hover:bg-[#3D352C] text-[#F7F3E8] border border-[#494035] transition flex items-center gap-1.5">
-          <span>🗂️ Lưu Trữ</span>
-          <span id="archiveCountBadge" class="bg-[#8B1E1E] text-white text-[11px] px-1.5 py-0.5 rounded-full">0</span>
+
+        <button
+          onclick="openAdminModal('archive')"
+          class="px-3 py-2 rounded-xl bg-[#2d2420] hover:bg-[#3a2f2a] text-[#efe8e0] text-xs sm:text-sm font-medium flex items-center gap-2 transition border border-[#453832]"
+        >
+          <i class="fa-solid fa-box-archive text-amber-400"></i>
+          <span>Lưu Trữ</span>
+          <span id="archive-badge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-[#8c1d1d] text-white">0</span>
         </button>
-        <button type="button" onclick="openAdminPanel()"
-          class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#8B1E1E] hover:bg-[#A42424] text-white border border-[#A42424] transition flex items-center gap-1.5">
-          <span>🛡️ Admin</span>
+
+        <button
+          onclick="openAdminModal('settings')"
+          class="px-3.5 py-2 rounded-xl bg-[#8c1d1d] hover:bg-[#a62424] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition shadow-md border border-[#c23b3b]/40"
+        >
+          <i class="fa-solid fa-shield-halved text-sky-200"></i>
+          <span>Admin</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Chế độ xem & tải ảnh khi mở liên kết QR (#img=<id>) -->
-  <section id="qrViewerSection" class="hidden flex-1 max-w-2xl w-full mx-auto px-4 py-8">
-    <div class="bg-[#1D1915] border border-[#453D32] rounded-2xl p-5 sm:p-7 text-[#F7F3E8] shadow-2xl space-y-5 text-center">
-      <div class="space-y-1">
-        <p class="text-xs font-bold uppercase tracking-widest text-amber-300">
-          Hội Thánh Tin Lành Trung Tín • Giáng Sinh 2026
-        </p>
-        <h2 class="font-masthead font-bold text-xl sm:text-2xl">
-          Ấn Phẩm Báo Giáng Sinh Lưu Niệm
-        </h2>
-        <p id="qrViewerSignature" class="font-editorial italic text-sm text-[#D6CEB8]">
-          Gia đình Hội Thánh Trung Tín
-        </p>
-      </div>
+  <!-- KHU VỰC LÀM VIỆC CHÍNH: BÊN TRÁI ĐIỀU KHIỂN, BÊN PHẢI TỜ BÁO -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <div id="qrViewerImageWrap" class="flex justify-center">
-        <img id="qrViewerImg" src="" alt="Ấn Phẩm Báo Giáng Sinh"
-          class="hidden max-h-[460px] w-auto rounded-xl border-2 border-[#4A4136] shadow-xl" />
-        <div id="qrViewerMissingBox" class="w-full max-w-md rounded-xl bg-[#27221C] border border-[#423A30] p-5 text-xs text-[#D6CEB8] space-y-3">
-          <p class="font-semibold text-amber-300">Ảnh nằm trên thiết bị photobooth hoặc thư mục lưu trữ chung</p>
-          <p>Nếu bạn quét mã QR trên thiết bị khác mở file HTML độc lập, hãy mở thư mục lưu trữ ảnh của Hội Thánh bên dưới hoặc lưu ảnh trực tiếp từ máy chụp.</p>
-        </div>
-      </div>
+    <!-- CỘT TRÁI: BẢNG ĐIỀU KHIỂN PHOTOBOOTH (5/12 cột trên desktop) -->
+    <section class="lg:col-span-5 bg-[#211a17] border border-[#362b26] rounded-2xl p-4 sm:p-5 shadow-2xl space-y-5">
 
-      <div class="flex flex-wrap items-center justify-center gap-3">
-        <button type="button" id="qrViewerDownloadBtn" onclick="downloadQrViewedImage()"
-          class="hidden py-3 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow flex items-center gap-2">
-          <span>⬇️</span> Tải Ảnh Về Máy (PNG)
-        </button>
-        <a href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=drive_link"
-          target="_blank" rel="noopener noreferrer"
-          class="py-3 px-5 rounded-xl bg-[#8B1E1E] hover:bg-[#A62424] text-white font-bold text-xs sm:text-sm shadow flex items-center gap-2">
-          <span>📁</span> Mở Thư Mục Lưu Trữ Drive
-        </a>
-        <button type="button" onclick="returnToPhotoboothView()"
-          class="py-3 px-4 rounded-xl bg-[#2E2821] hover:bg-[#3F372D] text-[#F7F3E8] border border-[#494035] font-semibold text-xs sm:text-sm">
-          📷 Về Trang Chụp Báo
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Thông báo nổi ngắn gọn -->
-  <div id="statusToast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-[#191613] text-[#F7F3E8] border border-[#8B1E1E] px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm flex items-center gap-2.5">
-    <span id="statusToastIcon">✨</span>
-    <span id="statusToastText">Thông báo</span>
-  </div>
-
-  <!-- Khu vực chính: Bảng điều khiển bên trái + Mặt báo xem trước bên phải -->
-  <main id="photoboothMainSection" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-    <!-- BẢNG ĐIỀU KHIỂN BÊN TRÁI -->
-    <section class="lg:col-span-5 bg-[#1D1915] border border-[#373027] rounded-2xl p-4 sm:p-5 shadow-xl space-y-5">
-
-      <!-- 1. Chọn bố cục khung ảnh & chọn ô -->
-      <div class="space-y-2.5">
+      <!-- BƯỚC 1: CHỌN BỐ CỤC KHUNG ẢNH -->
+      <div class="space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-[#DFD5C0]">
-            1. Chọn bố cục khung ảnh trên báo
+          <h2 class="text-xs sm:text-sm font-bold tracking-wider uppercase text-[#e6ddd3]">
+            1. CHỌN BỐ CỤC KHUNG ẢNH TRÊN BÁO
           </h2>
-          <span id="currentLayoutSummary" class="text-[11px] text-amber-300 font-semibold">1 Khung</span>
+          <span id="layout-badge" class="text-xs font-semibold text-amber-400">1 Khung</span>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <button type="button" id="layoutBtn-1" onclick="chooseLayoutCount(1)"
-            class="py-2 px-2.5 rounded-xl bg-[#8B1E1E] text-white border border-[#8B1E1E] font-semibold text-xs transition">
+        <!-- 4 Nút chọn số khung (1, 2, 3, 4) -->
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" onclick="setLayout(1)" id="btn-layout-1" class="layout-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition border">
             1 Khung
           </button>
-          <button type="button" id="layoutBtn-2" onclick="chooseLayoutCount(2)"
-            class="py-2 px-2.5 rounded-xl bg-[#2A251F] hover:bg-[#383129] text-[#E6DEC9] border border-[#433B31] font-semibold text-xs transition">
+          <button type="button" onclick="setLayout(2)" id="btn-layout-2" class="layout-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition border">
             2 Khung
           </button>
-          <button type="button" id="layoutBtn-3" onclick="chooseLayoutCount(3)"
-            class="py-2 px-2.5 rounded-xl bg-[#2A251F] hover:bg-[#383129] text-[#E6DEC9] border border-[#433B31] font-semibold text-xs transition">
+          <button type="button" onclick="setLayout(3)" id="btn-layout-3" class="layout-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition border">
             3 Khung
           </button>
-          <button type="button" id="layoutBtn-4" onclick="chooseLayoutCount(4)"
-            class="py-2 px-2.5 rounded-xl bg-[#2A251F] hover:bg-[#383129] text-[#E6DEC9] border border-[#433B31] font-semibold text-xs transition">
+          <button type="button" onclick="setLayout(4)" id="btn-layout-4" class="layout-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition border">
             4 Khung
           </button>
         </div>
 
-        <!-- Hàng nút chọn ô (Ô 1..Ô 4) -->
-        <div id="slotSelectorRow" class="bg-[#27221C] border border-[#3D352B] rounded-xl p-2.5 space-y-2">
-          <div class="flex items-center justify-between text-[11px] text-[#C7BFA9]">
-            <span>Chọn ô để chụp hoặc tải ảnh:</span>
-            <span id="activeSlotText" class="font-bold text-[#F7F3E8]">Đang chọn: Ô 1</span>
+        <!-- Khung chọn Ô để chụp / chỉnh sửa -->
+        <div class="bg-[#181311] border border-[#332823] rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-[#b5a79c]">Chọn ô để chụp / chỉnh sửa:</span>
+            <span id="active-slot-label" class="font-bold text-amber-400">Khung 1 / 1</span>
           </div>
-          <div id="slotSelectorButtons" class="grid grid-cols-1 gap-1.5">
-            <button type="button" id="pickSlotBtn-0" onclick="chooseActiveSlot(0)"
-              class="py-1.5 px-2 rounded-lg text-xs font-bold bg-[#8B1E1E] text-white border border-[#8B1E1E] transition">
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" onclick="selectSlot(0)" id="slot-btn-0" class="slot-select-btn py-2 rounded-lg text-xs font-bold transition border">
               Ô 1
             </button>
-            <button type="button" id="pickSlotBtn-1" onclick="chooseActiveSlot(1)"
-              class="hidden py-1.5 px-2 rounded-lg text-xs font-bold bg-[#322C24] text-[#D4CBB6] border border-[#453D32] transition">
+            <button type="button" onclick="selectSlot(1)" id="slot-btn-1" class="slot-select-btn py-2 rounded-lg text-xs font-bold transition border">
               Ô 2
             </button>
-            <button type="button" id="pickSlotBtn-2" onclick="chooseActiveSlot(2)"
-              class="hidden py-1.5 px-2 rounded-lg text-xs font-bold bg-[#322C24] text-[#D4CBB6] border border-[#453D32] transition">
+            <button type="button" onclick="selectSlot(2)" id="slot-btn-2" class="slot-select-btn py-2 rounded-lg text-xs font-bold transition border">
               Ô 3
             </button>
-            <button type="button" id="pickSlotBtn-3" onclick="chooseActiveSlot(3)"
-              class="hidden py-1.5 px-2 rounded-lg text-xs font-bold bg-[#322C24] text-[#D4CBB6] border border-[#453D32] transition">
+            <button type="button" onclick="selectSlot(3)" id="slot-btn-3" class="slot-select-btn py-2 rounded-lg text-xs font-bold transition border">
               Ô 4
             </button>
           </div>
         </div>
       </div>
 
-      <!-- 2. Chụp trực tiếp bằng Camera hoặc Tải ảnh -->
-      <div class="space-y-2.5 border-t border-[#312B24] pt-4">
+      <hr class="border-[#332823]" />
+
+      <!-- BƯỚC 2: CHỤP TRỰC TIẾP HOẶC TẢI ẢNH CÓ SẴN -->
+      <div class="space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-[#DFD5C0]">
-            2. Chụp trực tiếp hoặc tải ảnh có sẵn
+          <h2 class="text-xs sm:text-sm font-bold tracking-wider uppercase text-[#e6ddd3]">
+            2. CHỤP TRỰC TIẾP HOẶC TẢI ẢNH CÓ SẴN
           </h2>
-          <span id="camStatePill" class="text-[11px] px-2 py-0.5 rounded-full bg-[#2C2721] text-[#C7BFA9]">
+          <span id="camera-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#2e2521] text-[#a8998e] border border-[#42352f]">
             Camera tắt
           </span>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="btnToggleCamera" onclick="togglePersonalCamera()"
-            class="py-2.5 px-3 rounded-xl bg-[#8B1E1E] hover:bg-[#A32424] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow transition">
-            <span id="toggleCameraIcon">📷</span>
-            <span id="toggleCameraLabel">Bật Camera</span>
+        <!-- Khung hiển thị Camera trực tiếp (ẩn khi tắt camera) -->
+        <div id="camera-box" class="hidden relative rounded-2xl overflow-hidden bg-black border-2 border-[#8c1d1d] aspect-[4/3] shadow-inner">
+          <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
+
+          <!-- Overlay đếm ngược 5 giây -->
+          <div id="countdown-overlay" class="hidden absolute inset-0 bg-black/45 backdrop-blur-[1px] flex flex-col items-center justify-center text-center p-4">
+            <span id="countdown-step-text" class="px-3 py-1 rounded-full bg-[#8c1d1d] text-white text-xs font-bold uppercase tracking-wider mb-2 shadow">
+              Chuẩn bị chụp Ô 1 / 4
+            </span>
+            <div id="countdown-number" class="text-7xl sm:text-8xl font-black text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]">
+              5
+            </div>
+            <p class="text-xs text-amber-200 mt-2 font-medium">Hãy nhìn vào ống kính và mỉm cười!</p>
+          </div>
+
+          <!-- Thanh điều khiển nhanh dưới khung video -->
+          <div class="absolute bottom-2.5 inset-x-2.5 flex flex-wrap items-center justify-between gap-2 bg-black/75 backdrop-blur-md px-3 py-2 rounded-xl border border-white/10">
+            <button type="button" onclick="toggleMirrorCamera()" class="text-xs text-stone-200 hover:text-white flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/10">
+              <i class="fa-solid fa-left-right"></i>
+              <span>Lật gương</span>
+            </button>
+            <button type="button" onclick="switchCameraDevice()" class="text-xs text-stone-200 hover:text-white flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/10">
+              <i class="fa-solid fa-camera-rotate"></i>
+              <span>Đổi Cam</span>
+            </button>
+            <button type="button" onclick="stopCamera()" class="text-xs text-red-300 hover:text-red-200 flex items-center gap-1.5 px-2 py-1 rounded-lg bg-red-950/70">
+              <i class="fa-solid fa-video-slash"></i>
+              <span>Tắt Cam</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hàng nút Bật Camera / Chụp & Tải Ảnh -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            id="btn-camera-main"
+            onclick="handleCameraPrimaryAction()"
+            class="py-3 px-3 rounded-xl bg-[#8c1d1d] hover:bg-[#a62424] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition shadow-md border border-[#c23b3b]/40"
+          >
+            <i class="fa-solid fa-camera"></i>
+            <span id="btn-camera-main-text">Bật Camera</span>
           </button>
 
-          <label class="py-2.5 px-3 rounded-xl bg-[#2E2821] hover:bg-[#3C342B] text-[#F7F3E8] border border-[#483F34] font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition">
-            <span>🖼️</span>
-            <span>Tải Ảnh</span>
-            <input type="file" id="multiPhotoFileInput" accept="image/*" multiple class="hidden" onchange="onPhotoFilesSelected(event)" />
+          <label
+            for="file-upload-input"
+            class="cursor-pointer py-3 px-3 rounded-xl bg-[#2e2521] hover:bg-[#3b302b] text-[#f3ede6] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition border border-[#473933]"
+          >
+            <i class="fa-solid fa-images text-emerald-400"></i>
+            <span id="btn-upload-text">Tải Ảnh (1-4)</span>
           </label>
+          <input type="file" id="file-upload-input" accept="image/*" multiple class="hidden" onchange="handleFilesUploaded(event)" />
         </div>
 
-        <!-- Thông báo hướng dẫn khi camera bị chặn / môi trường không cấp quyền -->
-        <div id="cameraNoticeBox" class="hidden rounded-xl bg-amber-950/60 border border-amber-700/60 p-3 text-xs text-amber-200 leading-relaxed">
-          <p id="cameraNoticeMessage"></p>
-        </div>
+        <!-- Nút chụp chuỗi liên hoàn 5s cho tất cả các khung hoặc chụp lẻ 1 ô -->
+        <div id="camera-capture-controls" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <button
+            type="button"
+            id="btn-auto-sequence"
+            onclick="startAutoSequenceCapture()"
+            class="py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-extrabold flex items-center justify-center gap-2 transition shadow"
+          >
+            <i class="fa-solid fa-stopwatch"></i>
+            <span id="btn-sequence-label">Chụp Tự Động 1 Khung (5s)</span>
+          </button>
 
-        <!-- Bảng thao tác khi camera đang mở trực tiếp -->
-        <div id="cameraLivePanel" class="hidden bg-[#27221C] border border-[#423A30] rounded-xl p-3 space-y-2.5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button type="button" id="btnCaptureActiveSlot" onclick="captureIntoActiveSlot()"
-              class="py-2.5 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow transition">
-              <span>📸</span>
-              <span id="captureActiveSlotText">Chụp Ảnh Vào Ô 1</span>
-            </button>
-
-            <button type="button" id="btnCaptureSequence" onclick="captureAllSlotsInSequence()"
-              class="py-2.5 px-3 rounded-lg bg-[#8B1E1E] hover:bg-[#A42424] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow transition">
-              <span>⚡</span>
-              <span id="captureSequenceText">Chụp Liên Tiếp Các Khung</span>
-            </button>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <button type="button" onclick="flipCameraLens()"
-              class="py-1.5 px-2.5 rounded-lg bg-[#352F27] hover:bg-[#443C32] text-[#E8E0CC] font-medium">
-              🔄 Đổi Camera Trước/Sau
-            </button>
-            <button type="button" onclick="toggleCameraMirror()"
-              class="py-1.5 px-2.5 rounded-lg bg-[#352F27] hover:bg-[#443C32] text-[#E8E0CC] font-medium">
-              🪞 Lật Gương
-            </button>
-          </div>
+          <button
+            type="button"
+            id="btn-single-countdown"
+            onclick="startSingleSlotCountdown()"
+            class="py-2.5 px-3 rounded-xl bg-[#342a25] hover:bg-[#42352f] text-amber-200 text-xs font-semibold flex items-center justify-center gap-2 transition border border-[#4f4039]"
+          >
+            <i class="fa-solid fa-bullseye"></i>
+            <span id="btn-single-label">Chụp Riêng Ô 1 (5s)</span>
+          </button>
         </div>
       </div>
 
-      <!-- 3. Màu sắc báo & Căn chỉnh ảnh cho ô đang chọn -->
-      <div class="space-y-3 border-t border-[#312B24] pt-4">
+      <hr class="border-[#332823]" />
+
+      <!-- BƯỚC 3: MÀU SẮC BÁO & CĂN CHỈNH ẢNH -->
+      <div class="space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-[#DFD5C0]">
-            3. Màu sắc báo &amp; Căn chỉnh ảnh
+          <h2 class="text-xs sm:text-sm font-bold tracking-wider uppercase text-[#e6ddd3]">
+            3. MÀU SẮC BÁO & CĂN CHỈNH ẢNH
           </h2>
-          <button type="button" onclick="resetCurrentSlotTransform()"
-            class="text-[11px] text-[#D7CEB8] hover:text-white underline">
+          <button type="button" onclick="resetActiveSlotTransform()" class="text-xs text-[#b5a79c] hover:text-amber-300 underline underline-offset-2">
             Đặt lại vị trí
           </button>
         </div>
 
-        <div class="grid grid-cols-4 gap-1.5">
-          <button type="button" id="filterBtn-vintage" onclick="applyFilterStyle('vintage')"
-            class="py-2 px-1.5 rounded-lg text-xs font-semibold bg-[#8B1E1E] text-white border border-[#8B1E1E] transition">
+        <!-- 4 Bộ lọc màu báo -->
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" onclick="setFilter('vintage')" id="filter-vintage" class="filter-btn py-2 px-2 rounded-xl text-xs font-semibold transition border">
             Báo Cổ
           </button>
-          <button type="button" id="filterBtn-bw" onclick="applyFilterStyle('bw')"
-            class="py-2 px-1.5 rounded-lg text-xs font-semibold bg-[#2A251F] hover:bg-[#383129] text-[#D4CBB6] border border-[#40382E] transition">
+          <button type="button" onclick="setFilter('bw')" id="filter-bw" class="filter-btn py-2 px-2 rounded-xl text-xs font-semibold transition border">
             Đen Trắng
           </button>
-          <button type="button" id="filterBtn-warm" onclick="applyFilterStyle('warm')"
-            class="py-2 px-1.5 rounded-lg text-xs font-semibold bg-[#2A251F] hover:bg-[#383129] text-[#D4CBB6] border border-[#40382E] transition">
+          <button type="button" onclick="setFilter('warm')" id="filter-warm" class="filter-btn py-2 px-2 rounded-xl text-xs font-semibold transition border">
             Ấm Áp
           </button>
-          <button type="button" id="filterBtn-natural" onclick="applyFilterStyle('natural')"
-            class="py-2 px-1.5 rounded-lg text-xs font-semibold bg-[#2A251F] hover:bg-[#383129] text-[#D4CBB6] border border-[#40382E] transition">
+          <button type="button" onclick="setFilter('original')" id="filter-original" class="filter-btn py-2 px-2 rounded-xl text-xs font-semibold transition border">
             Ảnh Gốc
           </button>
         </div>
 
-        <div class="bg-[#27221C] border border-[#3D352B] rounded-xl p-3 space-y-1.5">
-          <div class="flex items-center justify-between text-xs text-[#D4CBB6]">
-            <span id="zoomSlotTitle">Thu phóng Ô 1 (kéo ảnh trong Ô 1)</span>
-            <span id="zoomPercentDisplay" class="font-bold text-white">100%</span>
+        <!-- Thanh thu phóng ảnh trong ô đang chọn -->
+        <div class="bg-[#181311] border border-[#332823] rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span id="zoom-slot-label" class="text-[#c7b9ae]">Thu phóng Ô 1 (kéo ảnh trong Ô 1)</span>
+            <span id="zoom-value-label" class="font-bold text-white">100%</span>
           </div>
-          <input type="range" id="slotZoomSlider" min="0.8" max="2.5" step="0.05" value="1"
-            oninput="onZoomSliderChanged(this.value)"
-            class="w-full accent-[#8B1E1E] cursor-pointer" />
+          <input
+            type="range"
+            id="zoom-slider"
+            min="100"
+            max="250"
+            value="100"
+            class="custom-slider"
+            oninput="updateSlotZoom(this.value)"
+          />
         </div>
       </div>
 
-      <!-- 4. Thông tin ký tên & Lời chúc mặt báo -->
-      <div class="space-y-3 border-t border-[#312B24] pt-4">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-[#DFD5C0]">
-          4. Thông tin ký tên &amp; Lời chúc mặt báo
-        </h2>
+      <hr class="border-[#332823]" />
 
-        <div>
-          <label for="fieldSignature" class="block text-xs text-[#C7BFA9] mb-1">Ký tên:</label>
-          <input type="text" id="fieldSignature" maxlength="60"
-            value="Gia đình Hội Thánh Trung Tín"
-            oninput="syncAllTextFields()"
-            class="w-full px-3 py-2 rounded-xl bg-[#27221C] border border-[#423A30] text-sm text-[#F7F3E8] focus:outline-none focus:border-[#8B1E1E]" />
+      <!-- BƯỚC 4: THÔNG TIN KÝ TÊN & LỜI CHÚC MẶT BÁO -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs sm:text-sm font-bold tracking-wider uppercase text-[#e6ddd3]">
+            4. THÔNG TIN KÝ TÊN & LỜI CHÚC MẶT BÁO
+          </h2>
+          <button type="button" onclick="resetNewspaperTexts()" class="text-xs text-[#b5a79c] hover:text-amber-300 underline underline-offset-2">
+            Mặc định
+          </button>
         </div>
 
-        <div>
-          <label for="fieldCaption" class="block text-xs text-[#C7BFA9] mb-1">Lời chú thích dưới khung ảnh:</label>
-          <textarea id="fieldCaption" rows="2" maxlength="180"
-            oninput="syncAllTextFields()"
-            class="w-full px-3 py-2 rounded-xl bg-[#27221C] border border-[#423A30] text-xs text-[#F7F3E8] leading-relaxed focus:outline-none focus:border-[#8B1E1E]">Và Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta, đầy ân điển và lẽ thật. — Bình an Giáng Sinh cùng gia đình Hội Thánh Tin Lành Trung Tín!</textarea>
-        </div>
-
-        <div>
-          <label for="fieldMessage" class="block text-xs text-[#C7BFA9] mb-1">Thông điệp Giáng Sinh:</label>
-          <textarea id="fieldMessage" rows="2" maxlength="200"
-            oninput="syncAllTextFields()"
-            class="w-full px-3 py-2 rounded-xl bg-[#27221C] border border-[#423A30] text-xs text-[#F7F3E8] leading-relaxed focus:outline-none focus:border-[#8B1E1E]">Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta, đem ánh sáng cứu chuộc và niềm hy vọng bình an cho mọi tấm lòng.</textarea>
-        </div>
-
-        <div>
-          <label for="fieldScripture" class="block text-xs text-[#C7BFA9] mb-1">Lời Chúa dẫn lối:</label>
-          <textarea id="fieldScripture" rows="2" maxlength="160"
-            oninput="syncAllTextFields()"
-            class="w-full px-3 py-2 rounded-xl bg-[#27221C] border border-[#423A30] text-xs text-[#F7F3E8] leading-relaxed focus:outline-none focus:border-[#8B1E1E]">Giăng 1:14 — “Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta...”</textarea>
-        </div>
-      </div>
-
-      <!-- 5. Lưu trữ Google Drive, Xuất ảnh tờ báo & Mã QR tải về -->
-      <div class="border-t border-[#312B24] pt-4 space-y-2.5">
-        <div class="bg-[#25201A] border border-[#3B3329] rounded-xl p-3 space-y-1.5 text-xs">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-semibold text-[#E8DFC8]">📁 Thư mục lưu trữ ảnh (Google Drive):</span>
-            <a href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=drive_link"
-              target="_blank" rel="noopener noreferrer"
-              class="text-amber-300 hover:text-amber-200 underline font-semibold shrink-0">
-              Mở Drive ↗
-            </a>
+        <div class="space-y-2.5 text-xs">
+          <div>
+            <label class="block text-[#b5a79c] mb-1">Chú thích dưới khung ảnh:</label>
+            <input
+              type="text"
+              id="input-caption"
+              value="Và Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta, đầy ơn điển và lẽ thật. — Bình an Giáng Sinh cùng gia đình Hội Thánh Tin Lành Trung Tín!"
+              oninput="syncTextsToPaper()"
+              class="w-full px-3 py-2 rounded-xl bg-[#181311] border border-[#3b302a] text-[#f3ede6] focus:border-[#8c1d1d] focus:outline-none"
+            />
           </div>
-          <p class="text-[11px] text-[#B8AF9B] break-all">
-            https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=drive_link
-          </p>
-          <div id="appsScriptStatusBox" class="rounded-lg bg-amber-950/60 border border-amber-700/60 p-2 text-[11px] text-amber-200 space-y-1.5">
-            <p id="appsScriptStatusText">
-              Chưa cấu hình <strong>Google Apps Script Web App URL</strong>: HTML tĩnh trên GitHub Pages chưa thể tự đẩy file vào Drive và mã QR sẽ tạm dùng link trang hiện tại.
-            </p>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="openAppsScriptConfigModal()"
-                class="px-2.5 py-1 rounded-md bg-amber-800/80 hover:bg-amber-700 text-white font-semibold text-[11px]">
-                ⚙️ Cấu Hình Web App URL
-              </button>
-              <button type="button" onclick="copyAppsScriptTemplateCode()"
-                class="px-2.5 py-1 rounded-md bg-[#2E2821] hover:bg-[#3C342B] text-[#F7F3E8] border border-[#494035] font-semibold text-[11px]">
-                📋 Sao Chép Code Apps Script
-              </button>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[#b5a79c] mb-1">Thông Điệp Giáng Sinh:</label>
+              <textarea
+                id="input-message"
+                rows="3"
+                oninput="syncTextsToPaper()"
+                class="w-full px-3 py-2 rounded-xl bg-[#181311] border border-[#3b302a] text-[#f3ede6] focus:border-[#8c1d1d] focus:outline-none resize-none"
+              >Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta, đem ánh sáng cứu chuộc và niềm hy vọng bình an cho mọi tấm lòng.</textarea>
+            </div>
+
+            <div>
+              <label class="block text-[#b5a79c] mb-1">Lời Chúa Dẫn Lối:</label>
+              <textarea
+                id="input-scripture"
+                rows="3"
+                oninput="syncTextsToPaper()"
+                class="w-full px-3 py-2 rounded-xl bg-[#181311] border border-[#3b302a] text-[#f3ede6] focus:border-[#8c1d1d] focus:outline-none resize-none"
+              >Giăng 1:14 – “Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta...”</textarea>
             </div>
           </div>
-        </div>
 
-        <button type="button" id="btnExportNewspaper" onclick="exportNewspaperAndQr()"
-          class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#8B1E1E] to-[#A82424] hover:from-[#9E2222] hover:to-[#BD2A2A] text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition">
-          <span>📰</span>
-          <span>Xuất Tờ Báo (PNG) &amp; Tạo Mã QR</span>
+          <div>
+            <label class="block text-[#b5a79c] mb-1">Ký tên (Tên cá nhân / Gia đình / Ban ngành):</label>
+            <input
+              type="text"
+              id="input-signature"
+              value="Gia đình Hội Thánh Trung Tín"
+              oninput="syncTextsToPaper()"
+              class="w-full px-3 py-2 rounded-xl bg-[#181311] border border-[#3b302a] text-[#f3ede6] focus:border-[#8c1d1d] focus:outline-none"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- BƯỚC 5: XUẤT TỜ BÁO (PNG) & TẠO MÃ QR -->
+      <div class="pt-1 space-y-2.5">
+        <button
+          type="button"
+          onclick="exportAndGenerateQR()"
+          id="btn-export-main"
+          class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#8c1d1d] via-[#a32222] to-[#8c1d1d] hover:from-[#a62424] hover:to-[#a62424] text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-xl border border-[#d14747]/40 transition transform active:scale-[0.99]"
+        >
+          <i class="fa-solid fa-newspaper text-lg text-amber-200"></i>
+          <span>Xuất Tờ Báo (PNG) & Tạo Mã QR</span>
         </button>
 
-        <div id="quickExportBar" class="hidden grid grid-cols-2 gap-2">
-          <button type="button" onclick="downloadLatestNewspaper()"
-            class="py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-xs flex items-center justify-center gap-1.5">
-            <span>⬇️</span> Tải Ảnh Báo (PNG)
-          </button>
-          <button type="button" onclick="printLatestNewspaper()"
-            class="py-2 px-3 rounded-xl bg-[#2E2821] hover:bg-[#3C342B] text-[#F7F3E8] border border-[#483F34] font-semibold text-xs flex items-center justify-center gap-1.5">
-            <span>🖨️</span> In Báo
+        <div class="flex items-center justify-between text-[11px] text-[#9e8f84] px-1">
+          <span><i class="fa-solid fa-cloud-arrow-up text-emerald-400 mr-1"></i> Tự động lưu kho Admin & đồng bộ Google Drive</span>
+          <button type="button" onclick="clearAllPhotos()" class="text-red-400 hover:text-red-300 underline">
+            Xóa hết ảnh
           </button>
         </div>
       </div>
     </section>
 
-    <!-- MẶT BÁO XEM TRƯỚC BÊN PHẢI -->
-    <section class="lg:col-span-7 flex flex-col items-center justify-center">
-      <div class="newspaper-sheet rounded-sm">
-        <div class="newspaper-outer-border">
-          <div class="newspaper-inner-border">
+    <!-- CỘT PHẢI: XEM TRƯỚC TRANG NHẤT TỜ BÁO (7/12 cột trên desktop) -->
+    <section class="lg:col-span-7 flex flex-col items-center">
+      <!-- Khung bao quanh tờ báo giữ tỷ lệ chuẩn 3:4 -->
+      <div id="newspaper-wrapper" class="w-full max-w-[680px] newspaper-sheet p-3 sm:p-5 rounded-sm">
+        <!-- Viền khung kép đặc trưng của tờ báo Tin Lành Giáng Sinh -->
+        <div class="border-[2.5px] border-[#1c1917] p-3.5 sm:p-6 flex flex-col justify-between">
 
-            <!-- Đầu báo & Chủ đề -->
-            <div>
-              <div class="flex items-center justify-between text-[9px] sm:text-[11px] font-semibold tracking-wider text-[#2C2A25] pb-1.5 border-b border-[#B8B09E]">
-                <span>ẤN BẢN ĐẶC BIỆT • MÙA GIÁNG SINH</span>
-                <span>GIÁNG SINH 2026 • HTTL TRUNG TÍN</span>
-              </div>
-
-              <div class="text-center pt-2 pb-1.5">
-                <p class="font-editorial font-bold text-[11px] sm:text-sm tracking-widest text-[#8B1E1E]">
-                  HỘI THÁNH TIN LÀNH TRUNG TÍN
-                </p>
-                <h2 class="font-masthead font-black text-2xl sm:text-[42px] leading-none tracking-tight text-[#1C1B18] my-1">
-                  TIN LÀNH GIÁNG SINH
-                </h2>
-                <p class="font-editorial italic text-[10px] sm:text-xs text-[#3B3831]">
-                  Ấn phẩm kỷ niệm &amp; chụp ảnh lưu niệm mùa Đấng Christ giáng thế
-                </p>
-              </div>
-
-              <div class="border-t-[3px] border-[#1C1B18] pt-[2px]">
-                <div class="border-t border-[#1C1B18]"></div>
-              </div>
-
-              <div class="text-center py-2 border-b border-[#C5BEAE]">
-                <span class="inline-block bg-[#8B1E1E] text-white text-[9px] sm:text-[11px] font-bold tracking-widest px-3 py-0.5 uppercase">
-                  CHỦ ĐỀ GIÁNG SINH NĂM NAY
-                </span>
-                <h3 class="font-masthead font-black text-lg sm:text-[28px] leading-tight text-[#1C1B18] mt-1">
-                  NGÔI LỜI TRỞ NÊN XÁC THỊT
-                </h3>
-              </div>
+          <!-- Dòng header nhỏ trên cùng -->
+          <div>
+            <div class="flex items-center justify-between text-[10px] sm:text-xs font-bold tracking-wider uppercase text-[#292524] pb-2 border-b border-[#a8a29e]">
+              <span>ẤN BẢN ĐẶC BIỆT • MÙA GIÁNG SINH</span>
+              <span>GIÁNG SINH 2026 • HTTL TRUNG TÍN</span>
             </div>
 
-            <!-- Khu vực khung ảnh trung tâm & Chú thích -->
-            <div class="my-2 sm:my-2.5">
-              <div id="photoStage" class="photo-stage">
-                <!-- Các ô ảnh 0..3 được sắp xếp động theo 1, 2, 3 hoặc 4 khung -->
-                <div id="layoutGridWrapper" class="w-full h-full grid grid-cols-1 grid-rows-1 bg-[#1C1B18] gap-[2px]">
-                  <div id="cellBox-0" onclick="chooseActiveSlot(0)" class="photo-cell cell-selected flex items-center justify-center">
-                    <span class="cell-badge absolute top-1.5 left-1.5 z-10 bg-[#1C1B18]/85 text-[#F7F3E8] text-[9px] font-bold px-1.5 py-0.5 rounded pointer-events-none">Ô 1</span>
-                    <div id="cellEmpty-0" class="text-center px-2 pointer-events-none">
-                      <p class="font-editorial italic text-xs sm:text-sm text-[#4D473C]">Ô 1 — Hội Thánh Tin Lành Trung Tín</p>
-                      <p class="text-[10px] text-[#6B6354]">Bấm Bật Camera hoặc Tải Ảnh</p>
-                    </div>
-                    <img id="cellImg-0" src="" alt="Ô 1" class="hidden absolute max-w-none select-none pointer-events-none filter-vintage" />
-                  </div>
-
-                  <div id="cellBox-1" onclick="chooseActiveSlot(1)" class="hidden photo-cell flex items-center justify-center">
-                    <span class="cell-badge absolute top-1.5 left-1.5 z-10 bg-[#1C1B18]/85 text-[#F7F3E8] text-[9px] font-bold px-1.5 py-0.5 rounded pointer-events-none">Ô 2</span>
-                    <div id="cellEmpty-1" class="text-center px-2 pointer-events-none">
-                      <p class="font-editorial italic text-xs sm:text-sm text-[#4D473C]">Ô 2</p>
-                      <p class="text-[10px] text-[#6B6354]">Chạm để chọn</p>
-                    </div>
-                    <img id="cellImg-1" src="" alt="Ô 2" class="hidden absolute max-w-none select-none pointer-events-none filter-vintage" />
-                  </div>
-
-                  <div id="cellBox-2" onclick="chooseActiveSlot(2)" class="hidden photo-cell flex items-center justify-center">
-                    <span class="cell-badge absolute top-1.5 left-1.5 z-10 bg-[#1C1B18]/85 text-[#F7F3E8] text-[9px] font-bold px-1.5 py-0.5 rounded pointer-events-none">Ô 3</span>
-                    <div id="cellEmpty-2" class="text-center px-2 pointer-events-none">
-                      <p class="font-editorial italic text-xs sm:text-sm text-[#4D473C]">Ô 3</p>
-                      <p class="text-[10px] text-[#6B6354]">Chạm để chọn</p>
-                    </div>
-                    <img id="cellImg-2" src="" alt="Ô 3" class="hidden absolute max-w-none select-none pointer-events-none filter-vintage" />
-                  </div>
-
-                  <div id="cellBox-3" onclick="chooseActiveSlot(3)" class="hidden photo-cell flex items-center justify-center">
-                    <span class="cell-badge absolute top-1.5 left-1.5 z-10 bg-[#1C1B18]/85 text-[#F7F3E8] text-[9px] font-bold px-1.5 py-0.5 rounded pointer-events-none">Ô 4</span>
-                    <div id="cellEmpty-3" class="text-center px-2 pointer-events-none">
-                      <p class="font-editorial italic text-xs sm:text-sm text-[#4D473C]">Ô 4</p>
-                      <p class="text-[10px] text-[#6B6354]">Chạm để chọn</p>
-                    </div>
-                    <img id="cellImg-3" src="" alt="Ô 4" class="hidden absolute max-w-none select-none pointer-events-none filter-vintage" />
-                  </div>
-                </div>
-
-                <!-- Luồng video camera trực tiếp phủ lên ô đang chọn -->
-                <div id="cameraOverlayFrame" class="hidden absolute z-20 bg-black overflow-hidden pointer-events-none border-2 border-emerald-500">
-                  <video id="liveCameraVideo" autoplay playsinline muted class="w-full h-full object-cover filter-vintage"></video>
-                  <div id="cameraOverlayTag" class="absolute top-1.5 right-1.5 bg-emerald-700/90 text-white text-[10px] font-bold px-2 py-0.5 rounded">
-                    LIVE • Ô 1
-                  </div>
-                </div>
-
-                <!-- Bộ đếm ngược 3-2-1 -->
-                <div id="countdownBanner" class="hidden absolute inset-0 z-30 bg-black/45 flex flex-col items-center justify-center pointer-events-none">
-                  <span id="countdownCaption" class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">Chuẩn bị chụp</span>
-                  <span id="countdownDigit" class="font-masthead font-black text-6xl text-white">3</span>
-                </div>
-
-                <!-- Hiệu ứng đèn Flash -->
-                <div id="flashLayer" class="hidden absolute inset-0 z-40 bg-white pointer-events-none"></div>
-              </div>
-
-              <!-- Chú thích dưới khung ảnh có vạch đỏ đô dọc bên trái -->
-              <div class="mt-2 pl-2.5 border-l-[3px] border-[#8B1E1E]">
-                <p id="newspaperCaptionDisplay" class="font-editorial italic text-[10px] sm:text-xs leading-snug text-[#1C1B18]">
-                  Và Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta, đầy ân điển và lẽ thật. — Bình an Giáng Sinh cùng gia đình Hội Thánh Tin Lành Trung Tín!
-                </p>
-              </div>
+            <!-- Tên Hội Thánh & Măng-sét Tờ Báo -->
+            <div class="text-center pt-3.5 pb-3">
+              <p class="font-newspaper-title font-bold text-xs sm:text-sm tracking-[0.14em] uppercase text-[#8b1e1e] mb-1">
+                HỘI THÁNH TIN LÀNH TRUNG TÍN
+              </p>
+              <h2 class="font-newspaper-title font-black text-3xl sm:text-5xl tracking-tight text-[#1c1917] leading-none">
+                TIN LÀNH GIÁNG SINH
+              </h2>
+              <p class="font-newspaper-serif italic text-xs sm:text-sm text-[#44403c] mt-1.5">
+                Ấn phẩm kỷ niệm &amp; chụp ảnh lưu niệm mùa Đấng Christ giáng thế
+              </p>
             </div>
 
-            <!-- Chân trang 2 cột & Dòng cuối -->
-            <div>
-              <div class="grid grid-cols-2 gap-3 pt-2 border-t border-[#B8B09E] text-[9px] sm:text-[11px] leading-snug">
-                <div class="pr-2 border-r border-[#B8B09E]">
-                  <p class="font-bold text-[#8B1E1E] uppercase tracking-wider mb-0.5">THÔNG ĐIỆP GIÁNG SINH</p>
-                  <p id="newspaperMessageDisplay" class="font-editorial text-[#26241F]">
-                    Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta, đem ánh sáng cứu chuộc và niềm hy vọng bình an cho mọi tấm lòng.
-                  </p>
-                </div>
-                <div class="pl-1">
-                  <p class="font-bold text-[#8B1E1E] uppercase tracking-wider mb-0.5">LỜI CHÚA DẪN LỐI</p>
-                  <p id="newspaperScriptureDisplay" class="font-editorial italic text-[#26241F]">
-                    Giăng 1:14 — “Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta...”
-                  </p>
-                </div>
-              </div>
+            <!-- Đường kẻ đôi đậm -->
+            <div class="border-t-[3px] border-b border-[#1c1917] h-[6px] mb-3.5"></div>
 
-              <div class="mt-2 pt-1.5 border-t-[2px] border-[#1C1B18] flex items-center justify-between text-[10px] sm:text-xs">
-                <div class="truncate pr-2">
-                  <span class="font-bold text-[#1C1B18]">KÝ TÊN: </span>
-                  <span id="newspaperSignatureDisplay" class="font-editorial italic font-semibold text-[#8B1E1E]">
-                    Gia đình Hội Thánh Trung Tín
-                  </span>
-                </div>
-                <div class="font-bold text-[#1C1B18] whitespace-nowrap">
-                  ✦ BÌNH AN TRONG CHÚA ✦
-                </div>
-              </div>
+            <!-- Dải ruy-băng Chủ đề Giáng Sinh năm nay -->
+            <div class="text-center mb-3.5">
+              <span class="inline-block bg-[#8b1e1e] text-white text-[10px] sm:text-xs font-bold tracking-[0.12em] uppercase px-4 py-1 mb-1.5">
+                CHỦ ĐỀ GIÁNG SINH NĂM NAY
+              </span>
+              <h3 class="font-newspaper-title font-extrabold text-xl sm:text-[28px] tracking-tight text-[#1c1917] leading-tight">
+                NGÔI LỜI TRỞ NÊN XÁC THỊT
+              </h3>
             </div>
 
+            <div class="border-t border-[#a8a29e] mb-3.5"></div>
           </div>
+
+          <!-- VÙNG KHUNG ẢNH CHÍNH (1, 2, 3, hoặc 4 khung) -->
+          <div id="paper-photo-grid" class="border-[2px] border-[#1c1917] bg-[#1c1917] grid gap-[2px] aspect-[4/3] w-full overflow-hidden">
+            <!-- Các ô ảnh sẽ được render bằng JS -->
+          </div>
+
+          <!-- Chú thích có vạch đỏ bên trái ngay dưới khung ảnh -->
+          <div class="mt-3 pl-3 border-l-[4px] border-[#8b1e1e]">
+            <p id="paper-caption" class="font-newspaper-serif italic text-xs sm:text-[13.5px] text-[#292524] leading-relaxed">
+              Và Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta, đầy ơn điển và lẽ thật. — Bình an Giáng Sinh cùng gia đình Hội Thánh Tin Lành Trung Tín!
+            </p>
+          </div>
+
+          <!-- Hai cột nội dung: Thông Điệp Giáng Sinh & Lời Chúa Dẫn Lối -->
+          <div class="mt-6 pt-3 border-t border-[#a8a29e] grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:pr-3 sm:border-r border-[#a8a29e]">
+              <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#8b1e1e] mb-1">
+                THÔNG ĐIỆP GIÁNG SINH
+              </h4>
+              <p id="paper-message" class="font-newspaper-serif text-xs sm:text-[13px] text-[#292524] leading-relaxed">
+                Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta, đem ánh sáng cứu chuộc và niềm hy vọng bình an cho mọi tấm lòng.
+              </p>
+            </div>
+
+            <div class="sm:pl-1">
+              <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#8b1e1e] mb-1">
+                LỜI CHÚA DẪN LỐI
+              </h4>
+              <p id="paper-scripture" class="font-newspaper-serif italic text-xs sm:text-[13px] text-[#292524] leading-relaxed">
+                Giăng 1:14 – “Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta...”
+              </p>
+            </div>
+          </div>
+
+          <!-- Footer ký tên cuối tờ báo -->
+          <div class="mt-5 pt-2.5 border-t-[1.5px] border-[#1c1917] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <span class="font-extrabold uppercase tracking-wider text-[#1c1917]">KÝ TÊN: </span>
+              <span id="paper-signature" class="font-newspaper-serif italic font-semibold text-[#8b1e1e]">
+                Gia đình Hội Thánh Trung Tín
+              </span>
+            </div>
+            <div class="font-bold tracking-wider uppercase text-[11px] text-[#1c1917]">
+              ✦ BÌNH AN TRONG CHÚA ✦
+            </div>
+          </div>
+
         </div>
       </div>
     </section>
+
   </main>
 
-  <!-- MODAL MÃ QR & TẢI ẢNH SAU KHI XUẤT BÁO -->
-  <div id="qrExportModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-[#1D1915] border border-[#453D32] rounded-2xl max-w-2xl w-full p-5 sm:p-6 text-[#F7F3E8] shadow-2xl my-auto">
-      <div class="flex items-center justify-between border-b border-[#342E26] pb-3 mb-4">
-        <h3 class="font-masthead font-bold text-lg sm:text-xl">
-          🎉 Ấn Phẩm Báo Giáng Sinh &amp; Mã QR Tải Về
-        </h3>
-        <button type="button" onclick="closeQrExportModal()" class="w-8 h-8 rounded-lg bg-[#2E2821] hover:bg-[#3F372D] text-white">✕</button>
+  <!-- MODAL KẾT QUẢ XUẤT TỜ BÁO & MÃ QR CHO KHÁCH -->
+  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#211a17] border border-[#453731] rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl space-y-5 my-auto">
+      <div class="flex items-center justify-between border-b border-[#362b26] pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#8c1d1d] flex items-center justify-center text-white">
+            <i class="fa-solid fa-qrcode"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base sm:text-lg text-white">Tờ Báo Giáng Sinh Đã Sẵn Sàng!</h3>
+            <p class="text-xs text-[#b5a79c]">Quét mã QR hoặc tải trực tiếp ấn phẩm về máy</p>
+          </div>
+        </div>
+        <button onclick="closeQrModal()" class="w-8 h-8 rounded-lg bg-[#2e2521] hover:bg-[#3d312c] text-stone-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-        <div class="md:col-span-6 flex justify-center">
-          <img id="exportedPreviewImg" src="" alt="Tờ Báo Đã Xuất"
-            class="max-h-[390px] w-auto rounded-lg border-2 border-[#4A4136] shadow-lg" />
+        <!-- Ảnh xem trước tờ báo đã xuất -->
+        <div class="md:col-span-6 bg-[#14100e] p-3 rounded-xl border border-[#362b26] flex flex-col items-center">
+          <img id="exported-preview-img" src="" alt="Tờ báo Giáng Sinh" class="max-h-[380px] w-auto rounded shadow-lg border border-stone-700" />
         </div>
 
-        <div class="md:col-span-6 space-y-3.5 text-center">
-          <div class="bg-white p-3.5 rounded-2xl inline-flex flex-col items-center shadow">
-            <div id="qrCodeCanvasHolder" class="flex items-center justify-center"></div>
-            <p class="text-[11px] font-bold text-[#1C1B18] mt-2">Quét mã QR để mở link xem &amp; tải</p>
+        <!-- Cột Mã QR & Nút tải -->
+        <div class="md:col-span-6 flex flex-col items-center text-center space-y-4">
+          <div class="bg-white p-3.5 rounded-2xl shadow-lg border-4 border-amber-500/30">
+            <div id="qrcode-container" class="flex items-center justify-center"></div>
           </div>
 
-          <p id="qrLinkCaption" class="text-[11px] text-[#C7BFA9] break-all px-2"></p>
+          <div class="space-y-1">
+            <p class="text-sm font-bold text-amber-300">
+              <i class="fa-solid fa-mobile-screen-button mr-1"></i> Quét Mã QR Để Xem &amp; Tải Ảnh
+            </p>
+            <p id="qr-status-desc" class="text-xs text-[#c7b9ae] leading-relaxed">
+              Khách dùng camera điện thoại quét mã QR trên để mở trang tải ảnh &amp; xem trong thư mục Google Drive Hội Thánh.
+            </p>
+          </div>
+
+          <!-- Trạng thái đẩy lên Google Drive -->
+          <div id="drive-upload-banner" class="w-full px-3 py-2 rounded-xl bg-[#181311] border border-[#382d28] text-xs flex items-center justify-between gap-2">
+            <span id="drive-upload-text" class="text-emerald-400 font-medium text-left">
+              <i class="fa-solid fa-check-circle mr-1"></i> Đã lưu vào kho Admin &amp; tạo link tải!
+            </span>
+            <a href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=sharing" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:underline shrink-0 font-semibold">
+              Mở Drive ↗
+            </a>
+          </div>
+
+          <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button
+              type="button"
+              onclick="downloadCurrentExport()"
+              class="py-3 px-4 rounded-xl bg-[#8c1d1d] hover:bg-[#a62424] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-lg"
+            >
+              <i class="fa-solid fa-download"></i>
+              <span>Tải Ảnh PNG</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="copyShareLink()"
+              class="py-3 px-4 rounded-xl bg-[#2e2521] hover:bg-[#3d312c] text-stone-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 border border-[#473933]"
+            >
+              <i class="fa-solid fa-link"></i>
+              <span>Sao Chép Link</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ADMIN & KHO LƯU TRỮ ẢNH CỦA KHÁCH -->
+  <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-[#211a17] border border-[#453731] rounded-2xl max-w-5xl w-full p-5 sm:p-6 shadow-2xl space-y-5 my-auto max-h-[92vh] flex flex-col">
+      <!-- Header Modal Admin -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#362b26] pb-3.5 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#8c1d1d] flex items-center justify-center text-white">
+            <i class="fa-solid fa-shield-halved text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base sm:text-lg text-white">Quản Trị &amp; Kho Lưu Trữ Ảnh Photobooth</h3>
+            <p class="text-xs text-[#b5a79c]">Hội Thánh Tin Lành Trung Tín • Giáng Sinh 2026</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="switchAdminTab('archive')" id="tab-btn-archive" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#8c1d1d] text-white">
+            <i class="fa-solid fa-images mr-1"></i> Kho Ảnh Đã Chụp (<span id="admin-count-label">0</span>)
+          </button>
+          <button type="button" onclick="switchAdminTab('settings')" id="tab-btn-settings" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#2e2521] text-stone-300">
+            <i class="fa-solid fa-gear mr-1"></i> Cấu Hình Google Drive
+          </button>
+          <button onclick="closeAdminModal()" class="w-9 h-9 rounded-xl bg-[#2e2521] hover:bg-[#3d312c] text-stone-300 flex items-center justify-center ml-1">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: KHO LƯU TRỮ ẢNH CỦA KHÁCH -->
+      <div id="admin-tab-archive" class="flex-1 overflow-y-auto space-y-4 pr-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#181311] p-3 rounded-xl border border-[#332823]">
+          <p class="text-xs text-[#c7b9ae]">
+            Tất cả ấn phẩm tờ báo khách đã xuất đều được lưu an toàn tại đây để Ban Truyền Thông tải về máy hoặc đồng bộ lên Drive.
+          </p>
+          <div class="flex items-center gap-2">
+            <a
+              href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=sharing"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-3 py-1.5 rounded-lg bg-[#7c4d19] hover:bg-[#945d1f] text-amber-100 text-xs font-semibold flex items-center gap-1.5"
+            >
+              <i class="fa-brands fa-google-drive"></i>
+              <span>Mở Google Drive Hội Thánh</span>
+            </a>
+            <button type="button" onclick="clearArchiveStorage()" class="px-3 py-1.5 rounded-lg bg-red-950/80 hover:bg-red-900 text-red-200 text-xs font-semibold">
+              Xóa Kho Lưu Trữ
+            </button>
+          </div>
+        </div>
+
+        <div id="archive-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <!-- Danh sách ảnh lưu trữ sẽ render ở đây -->
+        </div>
+      </div>
+
+      <!-- TAB 2: CẤU HÌNH ĐẨY ẢNH TỰ ĐỘNG VÀO GOOGLE DRIVE -->
+      <div id="admin-tab-settings" class="hidden flex-1 overflow-y-auto space-y-4 pr-1 text-xs sm:text-sm">
+        <div class="bg-[#181311] border border-[#362b26] rounded-xl p-4 space-y-3">
+          <h4 class="font-bold text-amber-400 text-sm flex items-center gap-2">
+            <i class="fa-brands fa-google-drive"></i>
+            <span>Kết Nối Tự Động Đẩy Ảnh Vào Google Drive (Không Cần Backend)</span>
+          </h4>
+          <p class="text-xs text-[#c7b9ae] leading-relaxed">
+            Vì GitHub Pages là trang web tĩnh, để ảnh của khách tự động bay thẳng vào thư mục Google Drive của bạn (<code class="text-amber-300">1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow</code>) và tạo link QR riêng cho từng khách, bạn chỉ cần dán đường dẫn <strong>Google Apps Script Web App URL</strong> vào ô bên dưới:
+          </p>
 
           <div class="space-y-2">
-            <button type="button" onclick="downloadLatestNewspaper()"
-              class="w-full py-3 px-4 rounded-xl bg-[#8B1E1E] hover:bg-[#A62424] text-white font-bold text-xs sm:text-sm shadow flex items-center justify-center gap-2">
-              <span>⬇️</span> Tải Ảnh Báo (PNG)
-            </button>
-            <a id="qrModalDriveLinkBtn" href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=drive_link"
-              target="_blank" rel="noopener noreferrer"
-              class="w-full py-2.5 px-4 rounded-xl bg-amber-900/60 hover:bg-amber-800/80 text-amber-200 border border-amber-700/60 font-semibold text-xs flex items-center justify-center gap-2">
-              <span>📁</span> <span id="qrModalDriveLinkLabel">Mở Thư Mục Lưu Trữ Google Drive</span>
-            </a>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="printLatestNewspaper()"
-                class="py-2 px-3 rounded-xl bg-[#2E2821] hover:bg-[#3F372D] text-[#F7F3E8] border border-[#494035] font-semibold text-xs">
-                🖨️ In Báo
+            <label class="block text-xs font-semibold text-stone-300">Google Apps Script Web App URL:</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                type="url"
+                id="gas-webhook-input"
+                placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                class="flex-1 px-3 py-2.5 rounded-xl bg-[#231c19] border border-[#473933] text-white text-xs focus:border-amber-500 focus:outline-none"
+              />
+              <button type="button" onclick="saveGasSettings()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shrink-0">
+                Lưu Cấu Hình
               </button>
-              <button type="button" onclick="copyLatestShareLink()"
-                class="py-2 px-3 rounded-xl bg-[#2E2821] hover:bg-[#3F372D] text-[#F7F3E8] border border-[#494035] font-semibold text-xs">
-                🔗 Sao Chép Link
+              <button type="button" onclick="testGasConnection()" id="btn-test-gas" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold shrink-0">
+                Test Gửi Ảnh Lên Drive
               </button>
             </div>
+            <p id="gas-test-result" class="text-xs hidden pt-1"></p>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- MODAL NGĂN LƯU TRỮ CỤC BỘ (XEM LẠI / TẢI / XÓA ẢNH ĐÃ CHỤP) -->
-  <div id="archiveDrawerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-[#1D1915] border border-[#453D32] rounded-2xl max-w-4xl w-full p-5 sm:p-6 text-[#F7F3E8] shadow-2xl my-auto max-h-[88vh] flex flex-col">
-      <div class="flex items-center justify-between border-b border-[#342E26] pb-3 mb-4">
-        <div>
-          <h3 class="font-masthead font-bold text-lg sm:text-xl">🗂️ Ngăn Lưu Trữ Ảnh Đã Chụp</h3>
-          <p class="text-xs text-[#C7BFA9]">Lưu trữ cục bộ trên trình duyệt — Xem lại, tải về hoặc xóa từng tờ báo</p>
-        </div>
-        <button type="button" onclick="closeArchiveDrawer()" class="w-8 h-8 rounded-lg bg-[#2E2821] hover:bg-[#3F372D] text-white">✕</button>
-      </div>
-
-      <div id="archiveEmptyBox" class="py-12 text-center space-y-2">
-        <p class="text-3xl">📰</p>
-        <p class="font-masthead font-bold text-base">Chưa có tờ báo nào được lưu</p>
-        <p class="text-xs text-[#C7BFA9]">Bấm "Xuất Tờ Báo (PNG) &amp; Tạo Mã QR" để lưu ấn phẩm vào ngăn này.</p>
-      </div>
-
-      <div id="archiveListGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 overflow-y-auto pr-1"></div>
-    </div>
-  </div>
-
-  <!-- MODAL TRANG QUẢN TRỊ (ADMIN) -->
-  <div id="adminPanelModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-[#1D1915] border border-[#453D32] rounded-2xl max-w-5xl w-full p-5 sm:p-6 text-[#F7F3E8] shadow-2xl my-auto max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between border-b border-[#342E26] pb-3 mb-4">
-        <div>
-          <h3 class="font-masthead font-bold text-lg sm:text-xl">🛡️ Trang Quản Trị Lưu Trữ — HTTL Trung Tín</h3>
-          <p class="text-xs text-[#C7BFA9]">Quản lý ấn phẩm đã lưu, mở thư mục Google Drive, tải gói ZIP hoặc xóa ảnh</p>
-        </div>
-        <button type="button" onclick="closeAdminPanel()" class="w-8 h-8 rounded-lg bg-[#2E2821] hover:bg-[#3F372D] text-white">✕</button>
-      </div>
-
-      <!-- Màn hình đăng nhập Admin -->
-      <div id="adminLoginBox" class="py-8 max-w-sm mx-auto w-full space-y-4 text-center">
-        <div class="w-12 h-12 rounded-2xl bg-[#8B1E1E]/30 border border-[#8B1E1E] mx-auto flex items-center justify-center text-2xl">
-          🔐
-        </div>
-        <div>
-          <h4 class="font-masthead font-bold text-base">Đăng Nhập Quản Trị Viên</h4>
-          <p class="text-xs text-[#C7BFA9] mt-1">Mật khẩu mặc định: <span class="font-mono text-amber-300">trungtin2026</span></p>
-        </div>
-        <input type="password" id="adminPasswordInput" placeholder="Nhập mật khẩu quản trị..."
-          onkeydown="if(event.key==='Enter') verifyAdminLogin()"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-[#27221C] border border-[#453D32] text-sm text-[#F7F3E8] focus:outline-none focus:border-[#8B1E1E]" />
-        <p id="adminLoginError" class="hidden text-xs text-red-400">Mật khẩu chưa chính xác, vui lòng thử lại.</p>
-        <button type="button" onclick="verifyAdminLogin()"
-          class="w-full py-2.5 px-4 rounded-xl bg-[#8B1E1E] hover:bg-[#A62424] text-white font-bold text-sm shadow">
-          Đăng Nhập Quản Trị
-        </button>
-      </div>
-
-      <!-- Nội dung chính sau khi đăng nhập Admin -->
-      <div id="adminWorkspaceBox" class="hidden flex-1 flex flex-col min-h-0 space-y-4">
-        <!-- Cấu hình Google Apps Script Web App URL cho Admin -->
-        <div class="bg-[#25201A] border border-[#3B3329] p-3.5 rounded-xl space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <label for="adminAppsScriptUrlInput" class="text-xs font-bold text-[#E8DFC8]">
-              ☁️ Google Apps Script Web App URL (Đẩy ảnh vào Drive &amp; tạo link QR công khai):
-            </label>
-            <button type="button" onclick="copyAppsScriptTemplateCode()"
-              class="px-2.5 py-1 rounded-md bg-[#332C24] hover:bg-[#433A30] text-amber-200 border border-[#494035] text-[11px] font-semibold">
-              📋 Sao Chép Code Apps Script
+        <!-- Hướng dẫn 3 bước cài Google Apps Script -->
+        <div class="bg-[#181311] border border-[#362b26] rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-stone-200 text-xs uppercase tracking-wider">
+              Mã Google Apps Script Dành Riêng Cho Thư Mục Drive Của Bạn
+            </h4>
+            <button type="button" onclick="copyGasCode()" class="px-3 py-1 rounded-lg bg-[#2e2521] hover:bg-[#3d312c] text-amber-300 text-xs font-semibold">
+              <i class="fa-regular fa-copy mr-1"></i> Sao chép mã Script
             </button>
           </div>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input type="url" id="adminAppsScriptUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-              class="flex-1 px-3 py-2 rounded-lg bg-[#1A1612] border border-[#433B31] text-xs text-[#F7F3E8] focus:outline-none focus:border-[#8B1E1E]" />
-            <button type="button" onclick="saveAppsScriptUrlFromAdmin()"
-              class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shrink-0">
-              Lưu Web App URL
-            </button>
-          </div>
-          <p class="text-[11px] text-[#B8AF9B]">
-            Thư mục đích: <a href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=drive_link" target="_blank" rel="noopener noreferrer" class="text-amber-300 underline">Photobooth Báo Giáng Sinh - HTTL Trung Tín</a>
+          <p class="text-xs text-[#b5a79c] leading-relaxed">
+            1. Truy cập <a href="https://script.google.com" target="_blank" class="text-sky-400 underline">script.google.com</a> → Tạo dự án mới → Dán đoạn mã sau → Bấm <strong>Triển khai (Deploy) → Ứng dụng web (Web App)</strong> (Thực thi dưới tên: <em>Tôi / Me</em>, Quyền truy cập: <em>Bất kỳ ai / Anyone</em>).<br/>
+            <span class="text-amber-300">2. Quan trọng: Nếu sửa lại code trên Apps Script, bắt buộc phải chọn <strong>Quản lý các bản triển khai → Chỉnh sửa → Phiên bản mới (New version) → Triển khai</strong>.</span>
           </p>
-        </div>
-
-        <!-- Thanh công cụ tìm kiếm, mở Drive, tải ZIP, đổi mật khẩu -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-[#25201A] border border-[#3B3329] p-3.5 rounded-xl">
-          <div class="md:col-span-4">
-            <input type="text" id="adminSearchInput" placeholder="🔍 Tìm theo tên ký tên..."
-              oninput="renderAdminRecords()"
-              class="w-full px-3 py-2 rounded-lg bg-[#1A1612] border border-[#433B31] text-xs text-[#F7F3E8] focus:outline-none focus:border-[#8B1E1E]" />
-          </div>
-          <div class="md:col-span-8 flex flex-wrap items-center justify-end gap-2">
-            <a href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=sharing"
-              target="_blank" rel="noopener noreferrer"
-              class="px-3 py-2 rounded-lg bg-amber-900/70 hover:bg-amber-800 text-amber-200 border border-amber-700/60 text-xs font-semibold flex items-center gap-1.5">
-              <span>📁</span> Mở Drive
-            </a>
-            <button type="button" onclick="downloadAllRecordsAsZip()"
-              class="px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5">
-              <span>📦</span> Tải ZIP (<span id="adminZipCount">0</span>)
-            </button>
-            <button type="button" onclick="toggleChangeAdminPassForm()"
-              class="px-3 py-2 rounded-lg bg-[#332C24] hover:bg-[#433A30] text-[#E8E0CC] text-xs font-semibold">
-              🔑 Đổi Mật Khẩu
-            </button>
-            <button type="button" onclick="logoutAdminPanel()"
-              class="px-3 py-2 rounded-lg bg-[#2E2821] hover:bg-[#3F372D] text-red-300 text-xs font-semibold">
-              Thoát
-            </button>
-          </div>
-        </div>
-
-        <!-- Form đổi mật khẩu Admin -->
-        <div id="changeAdminPassBox" class="hidden bg-[#27221C] border border-[#423A30] rounded-xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <input type="password" id="newAdminPassInput" placeholder="Nhập mật khẩu quản trị mới (tối thiểu 4 ký tự)..."
-            class="flex-1 px-3 py-2 rounded-lg bg-[#1A1612] border border-[#433B31] text-xs text-[#F7F3E8] focus:outline-none focus:border-[#8B1E1E]" />
-          <button type="button" onclick="saveNewAdminPassword()"
-            class="px-4 py-2 rounded-lg bg-[#8B1E1E] hover:bg-[#A62424] text-white text-xs font-bold">
-            Lưu Mật Khẩu
-          </button>
-        </div>
-
-        <!-- Danh sách ảnh lưu trữ trong Admin -->
-        <div id="adminEmptyBox" class="hidden py-10 text-center space-y-2">
-          <p class="text-3xl">🗂️</p>
-          <p class="font-masthead font-bold text-base">Chưa có ảnh lưu trữ nào khớp điều kiện</p>
-        </div>
-        <div id="adminRecordsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 overflow-y-auto pr-1"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL CẤU HÌNH GOOGLE APPS SCRIPT WEB APP URL -->
-  <div id="appsScriptConfigModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-[#1D1915] border border-[#453D32] rounded-2xl max-w-2xl w-full p-5 sm:p-6 text-[#F7F3E8] shadow-2xl my-auto space-y-4">
-      <div class="flex items-center justify-between border-b border-[#342E26] pb-3">
-        <div>
-          <h3 class="font-masthead font-bold text-lg">☁️ Cấu Hình Lưu Trữ Google Drive (Apps Script)</h3>
-          <p class="text-xs text-[#C7BFA9]">Khi có Web App URL, ảnh tự lưu vào thư mục Drive và mã QR mở thẳng ảnh cho khách</p>
-        </div>
-        <button type="button" onclick="closeAppsScriptConfigModal()" class="w-8 h-8 rounded-lg bg-[#2E2821] hover:bg-[#3F372D] text-white">✕</button>
-      </div>
-
-      <div class="space-y-1.5">
-        <label for="modalAppsScriptUrlInput" class="block text-xs font-semibold text-[#E8DFC8]">
-          Google Apps Script Web App URL:
-        </label>
-        <input type="url" id="modalAppsScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
-          class="w-full px-3 py-2.5 rounded-xl bg-[#27221C] border border-[#453D32] text-xs text-[#F7F3E8] focus:outline-none focus:border-[#8B1E1E]" />
-      </div>
-
-      <div class="bg-[#15120F] border border-[#352E25] rounded-xl p-3 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-amber-300">Mã Google Apps Script mẫu (dán vào script.google.com):</span>
-          <button type="button" onclick="copyAppsScriptTemplateCode()"
-            class="px-2.5 py-1 rounded-md bg-[#2E2821] hover:bg-[#3D352C] text-xs font-semibold text-[#F7F3E8]">
-            📋 Sao Chép Mã
-          </button>
-        </div>
-        <pre id="appsScriptCodePreview" class="text-[11px] text-[#D8D0BC] overflow-x-auto max-h-48 leading-relaxed font-mono"></pre>
-      </div>
-
-      <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeAppsScriptConfigModal()"
-          class="px-4 py-2 rounded-xl bg-[#2E2821] hover:bg-[#3D352C] text-xs font-semibold">
-          Đóng
-        </button>
-        <button type="button" onclick="saveAppsScriptUrlFromModal()"
-          class="px-4 py-2 rounded-xl bg-[#8B1E1E] hover:bg-[#A62424] text-white text-xs font-bold">
-          Lưu Cấu Hình
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL XEM ẢNH PHÓNG TO -->
-  <div id="lightboxPreviewModal" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
-    <div class="max-w-2xl w-full bg-[#1D1915] border border-[#453D32] rounded-2xl p-4 space-y-3 text-center">
-      <div class="flex items-center justify-between border-b border-[#342E26] pb-2">
-        <p id="lightboxCaptionTitle" class="font-editorial font-bold text-sm text-[#F7F3E8] truncate"></p>
-        <button type="button" onclick="closeLightboxPreview()" class="w-8 h-8 rounded-lg bg-[#2E2821] hover:bg-[#3F372D] text-white">✕</button>
-      </div>
-      <div class="flex justify-center">
-        <img id="lightboxPreviewImg" src="" alt="Xem lớn ấn phẩm" class="max-h-[72vh] w-auto rounded-lg shadow-2xl" />
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // =========================================================================
-    // TRẠNG THÁI ỨNG DỤNG & LƯU TRỮ (INDEXEDDB + LOCALSTORAGE + APPS SCRIPT)
-    // =========================================================================
-    const DRIVE_FOLDER_URL = 'https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=drive_link';
-    const DRIVE_FOLDER_ID = '1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow';
-    const APPS_SCRIPT_URL_KEY = 'httl_trungtin_apps_script_url_v1';
-    const ADMIN_PASS_STORAGE_KEY = 'httl_trungtin_admin_pass_v1';
-    const DEFAULT_ADMIN_PASS = 'trungtin2026';
-
-    const APPS_SCRIPT_TEMPLATE = `const FOLDER_ID = '${DRIVE_FOLDER_ID}';
-
-function doPost(e) {
+          <pre id="gas-script-code" class="bg-black/70 text-emerald-300 p-3 rounded-xl text-[11px] overflow-x-auto border border-[#332823] leading-relaxed">function doPost(e) {
   try {
-    const payload = JSON.parse(e.postData.contents || '{}');
-    const folder = DriveApp.getFolderById(FOLDER_ID);
-    const cleanBase64 = (payload.imageBase64 || '').replace(/^data:image\\/\\w+;base64,/, '');
-    const bytes = Utilities.base64Decode(cleanBase64);
-    const fileName = payload.fileName || ('Bao-Giang-Sinh-HTTL-Trung-Tin-' + Date.now() + '.png');
-    const blob = Utilities.newBlob(bytes, payload.mimeType || 'image/png', fileName);
-
-    const file = folder.createFile(blob);
+    var raw = e.postData ? e.postData.contents : "{}";
+    var data = JSON.parse(raw);
+    var folderId = "1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow";
+    var folder = DriveApp.getFolderById(folderId);
+    var base64Data = data.image.indexOf(",") > -1 ? data.image.split(",")[1] : data.image;
+    var blob = Utilities.newBlob(Utilities.base64Decode(base64Data), "image/png", data.filename || ("bao-giang-sinh-" + Date.now() + ".png"));
+    var file = folder.createFile(blob);
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-
-    const id = file.getId();
-    const viewUrl = 'https://drive.google.com/file/d/' + id + '/view?usp=sharing';
-    const downloadUrl = 'https://drive.google.com/uc?export=download&id=' + id;
-
+    var viewUrl = "https://drive.google.com/file/d/" + file.getId() + "/view?usp=sharing";
     return ContentService
-      .createTextOutput(JSON.stringify({ ok: true, id: id, viewUrl: viewUrl, downloadUrl: downloadUrl }))
+      .createTextOutput(JSON.stringify({ status: "success", fileId: file.getId(), url: viewUrl }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService
-      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
       .setMimeType(ContentService.MimeType.JSON);
   }
-}`;
+}
 
-    let layoutCount = 1; // 1, 2, 3 hoặc 4
-    let activeSlot = 0;  // 0..3
-    let filterMode = 'vintage'; // vintage | bw | warm | natural
+function doGet(e) {
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: "ok", message: "Photobooth HTTL Trung Tin san sang!" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
 
-    let camStream = null;
-    let camFacing = 'user';
-    let camMirror = true;
-    let camActive = false;
-    let sequenceRunning = false;
+  <!-- CANVAS ẨN DÙNG ĐỂ VẼ XUẤT FILE TỜ BÁO PNG CHẤT LƯỢNG CAO -->
+  <canvas id="export-canvas" class="hidden"></canvas>
 
-    const slotData = [0, 1, 2, 3].map(() => ({
-      hasPhoto: false,
-      scale: 1,
-      panX: 0,
-      panY: 0,
-      natW: 0,
-      natH: 0
-    }));
+  <script>
+    // =========================================================================
+    // CẤU HÌNH & TRẠNG THÁI ỨNG DỤNG
+    // =========================================================================
+    const DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=sharing";
+    const DEFAULT_GAS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzxGC-htvdqewCtNEdAulEDBJLEIpd07Om_ppuqdALtg8gh3fDIRChnYYP9m2D7qFvewA/exec";
+    const STORAGE_KEY_GAS = "httl_trungtin_gas_url";
 
-    let archiveRecords = [];
-    let latestPngUrl = '';
-    let latestShareUrl = '';
-    let latestFileName = 'Bao-Giang-Sinh-HTTL-Trung-Tin.png';
-    let isAdminAuthenticated = false;
-    let qrViewedImageUrl = '';
-    let qrViewedFileName = 'Bao-Giang-Sinh-HTTL-Trung-Tin.png';
+    function getActiveGasUrl() {
+      const saved = (localStorage.getItem(STORAGE_KEY_GAS) || "").trim();
+      return saved || DEFAULT_GAS_WEBHOOK_URL;
+    }
 
-    const DB_NAME = 'HTTL_TrungTin_Photobooth_V2';
-    const STORE_NAME = 'press_items';
+    const state = {
+      layout: 1, // 1, 2, 3, 4 khung
+      activeSlot: 0, // 0..3
+      filter: "vintage", // vintage, bw, warm, original
+      slots: [
+        { img: null, zoom: 1, offsetX: 0, offsetY: 0 },
+        { img: null, zoom: 1, offsetX: 0, offsetY: 0 },
+        { img: null, zoom: 1, offsetX: 0, offsetY: 0 },
+        { img: null, zoom: 1, offsetX: 0, offsetY: 0 }
+      ],
+      cameraStream: null,
+      facingMode: "user",
+      mirrored: true,
+      isCountingDown: false,
+      lastExportDataUrl: null,
+      lastExportFilename: null,
+      lastShareUrl: DRIVE_FOLDER_URL
+    };
 
-    function showToast(msg, icon = '✨') {
-      const box = document.getElementById('statusToast');
-      const iconEl = document.getElementById('statusToastIcon');
-      const textEl = document.getElementById('statusToastText');
-      if (!box || !iconEl || !textEl) return;
-      iconEl.textContent = icon;
-      textEl.textContent = msg;
-      box.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        box.classList.add('hidden');
+    // =========================================================================
+    // KHỞI TẠO INDEXEDDB ĐỂ LƯU TRỮ ẢNH KHÁCH HÀNG CHẤT LƯỢNG CAO
+    // =========================================================================
+    let db = null;
+    function initDatabase() {
+      return new Promise((resolve) => {
+        const request = indexedDB.open("HTTL_TrungTin_Photobooth_DB", 1);
+        request.onupgradeneeded = (event) => {
+          const database = event.target.result;
+          if (!database.objectStoreNames.contains("exports")) {
+            database.createObjectStore("exports", { keyPath: "id", autoIncrement: true });
+          }
+        };
+        request.onsuccess = (event) => {
+          db = event.target.result;
+          updateArchiveBadge();
+          resolve(db);
+        };
+        request.onerror = () => resolve(null);
+      });
+    }
+
+    function saveExportToDB(record) {
+      return new Promise((resolve) => {
+        if (!db) return resolve(false);
+        const tx = db.transaction("exports", "readwrite");
+        const store = tx.objectStore("exports");
+        store.add(record);
+        tx.oncomplete = () => {
+          updateArchiveBadge();
+          resolve(true);
+        };
+        tx.onerror = () => resolve(false);
+      });
+    }
+
+    function getAllExportsFromDB() {
+      return new Promise((resolve) => {
+        if (!db) return resolve([]);
+        const tx = db.transaction("exports", "readonly");
+        const store = tx.objectStore("exports");
+        const req = store.getAll();
+        req.onsuccess = () => resolve((req.result || []).reverse());
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    function deleteExportFromDB(id) {
+      return new Promise((resolve) => {
+        if (!db) return resolve(false);
+        const tx = db.transaction("exports", "readwrite");
+        tx.objectStore("exports").delete(id);
+        tx.oncomplete = () => {
+          updateArchiveBadge();
+          renderArchiveGrid();
+          resolve(true);
+        };
+      });
+    }
+
+    async function updateArchiveBadge() {
+      const items = await getAllExportsFromDB();
+      document.getElementById("archive-badge").textContent = items.length;
+      const adminCount = document.getElementById("admin-count-label");
+      if (adminCount) adminCount.textContent = items.length;
+    }
+
+    // =========================================================================
+    // HỆ THỐNG THÔNG BÁO TOAST (KHÔNG DÙNG ALERT)
+    // =========================================================================
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = {
+        info: "bg-[#2b221e] border-[#52413a] text-[#f5efe8]",
+        success: "bg-emerald-950 border-emerald-700 text-emerald-100",
+        warning: "bg-amber-950 border-amber-700 text-amber-100",
+        error: "bg-red-950 border-red-700 text-red-100"
+      };
+      const icons = {
+        info: "fa-circle-info text-amber-400",
+        success: "fa-circle-check text-emerald-400",
+        warning: "fa-triangle-exclamation text-amber-400",
+        error: "fa-circle-xmark text-red-400"
+      };
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        setTimeout(() => toast.remove(), 300);
       }, 3400);
     }
 
-    function openArchiveDb() {
-      return new Promise((resolve, reject) => {
-        if (!window.indexedDB) {
-          reject(new Error('IndexedDB unavailable'));
-          return;
+    // =========================================================================
+    // ÂM THANH ĐẾM NGƯỢC & MÀN TRẬP (WEB AUDIO API)
+    // =========================================================================
+    function playBeep(freq = 880, duration = 0.12) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function triggerFlashEffect() {
+      const flash = document.getElementById("screen-flash");
+      flash.classList.remove("flash-overlay");
+      void flash.offsetWidth;
+      flash.classList.add("flash-overlay");
+      playBeep(1320, 0.18);
+    }
+
+    // =========================================================================
+    // QUẢN LÝ BỐ CỤC KHUNG ẢNH (1, 2, 3, 4 KHUNG) & CHỌN Ô
+    // =========================================================================
+    function setLayout(count) {
+      state.layout = count;
+      if (state.activeSlot >= count) {
+        state.activeSlot = 0;
+      }
+
+      // Cập nhật giao diện 4 nút chọn layout
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`btn-layout-${i}`);
+        if (i === count) {
+          btn.className = "layout-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition border bg-[#8c1d1d] border-[#c23b3b] text-white shadow-md";
+        } else {
+          btn.className = "layout-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition border bg-[#2b221e] border-[#3d312c] text-[#d6c9be] hover:bg-[#362b26]";
         }
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+      }
+
+      document.getElementById("layout-badge").textContent = `${count} Khung`;
+      document.getElementById("btn-sequence-label").textContent = `Chụp Tự Động ${count} Khung (5s)`;
+      updateSlotButtonsUI();
+      renderPaperPhotoGrid();
+    }
+
+    function selectSlot(index) {
+      if (index >= state.layout) {
+        setLayout(index + 1);
+      }
+      state.activeSlot = index;
+      updateSlotButtonsUI();
+      renderPaperPhotoGrid();
+    }
+
+    function updateSlotButtonsUI() {
+      document.getElementById("active-slot-label").textContent = `Khung ${state.activeSlot + 1} / ${state.layout}`;
+      document.getElementById("btn-single-label").textContent = `Chụp Riêng Ô ${state.activeSlot + 1} (5s)`;
+
+      const currentZoom = Math.round(state.slots[state.activeSlot].zoom * 100);
+      document.getElementById("zoom-slot-label").textContent = `Thu phóng Ô ${state.activeSlot + 1} (kéo ảnh trong Ô ${state.activeSlot + 1})`;
+      document.getElementById("zoom-value-label").textContent = `${currentZoom}%`;
+      document.getElementById("zoom-slider").value = currentZoom;
+
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`slot-btn-${i}`);
+        const isDisabled = i >= state.layout;
+        if (i === state.activeSlot) {
+          btn.className = "slot-select-btn py-2 rounded-lg text-xs font-bold transition border bg-[#8c1d1d] border-[#c23b3b] text-white shadow";
+        } else if (isDisabled) {
+          btn.className = "slot-select-btn py-2 rounded-lg text-xs font-semibold transition border bg-[#1f1916] border-[#2e2521] text-[#6e6056] opacity-55";
+        } else {
+          btn.className = "slot-select-btn py-2 rounded-lg text-xs font-bold transition border bg-[#2b221e] border-[#3d312c] text-[#e0d4c8] hover:bg-[#382d28]";
+        }
+      }
+    }
+
+    // =========================================================================
+    // RENDER LƯỚI KHUNG ẢNH TRÊN MẶT BÁO & KÉO THẢ CĂN CHỈNH
+    // =========================================================================
+    function getFilterClass() {
+      switch (state.filter) {
+        case "vintage": return "filter-vintage";
+        case "bw": return "filter-bw";
+        case "warm": return "filter-warm";
+        default: return "filter-original";
+      }
+    }
+
+    function renderPaperPhotoGrid() {
+      const grid = document.getElementById("paper-photo-grid");
+      grid.innerHTML = "";
+
+      // Cấu hình CSS grid cho 1, 2, 3, 4 khung
+      if (state.layout === 1) {
+        grid.className = "border-[2px] border-[#1c1917] bg-[#1c1917] grid grid-cols-1 grid-rows-1 gap-[2px] aspect-[4/3] w-full overflow-hidden";
+      } else if (state.layout === 2) {
+        grid.className = "border-[2px] border-[#1c1917] bg-[#1c1917] grid grid-cols-2 grid-rows-1 gap-[2px] aspect-[4/3] w-full overflow-hidden";
+      } else if (state.layout === 3) {
+        grid.className = "border-[2px] border-[#1c1917] bg-[#1c1917] grid grid-cols-2 grid-rows-2 gap-[2px] aspect-[4/3] w-full overflow-hidden";
+      } else {
+        grid.className = "border-[2px] border-[#1c1917] bg-[#1c1917] grid grid-cols-2 grid-rows-2 gap-[2px] aspect-[4/3] w-full overflow-hidden";
+      }
+
+      for (let i = 0; i < state.layout; i++) {
+        const slotData = state.slots[i];
+        const cell = document.createElement("div");
+        const isActive = i === state.activeSlot;
+
+        // Nếu là bố cục 3 khung: Ô 1 chiếm trọn cột trái (row-span-2)
+        const spanClass = (state.layout === 3 && i === 0) ? "row-span-2" : "";
+        cell.className = `photo-slot ${spanClass} ${isActive ? "slot-active" : ""} flex items-center justify-center`;
+        cell.onclick = () => {
+          if (state.activeSlot !== i) {
+            selectSlot(i);
           }
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
 
-    async function loadArchiveFromStorage() {
-      let items = [];
-      try {
-        const db = await openArchiveDb();
-        items = await new Promise((resolve) => {
-          const tx = db.transaction(STORE_NAME, 'readonly');
-          const r = tx.objectStore(STORE_NAME).getAll();
-          r.onsuccess = () => resolve(r.result || []);
-          r.onerror = () => resolve([]);
-        });
-      } catch (_) {
-        try {
-          const raw = localStorage.getItem('httl_trungtin_archive_v2');
-          items = raw ? JSON.parse(raw) : [];
-        } catch (__) {
-          items = [];
-        }
-      }
+        // Nhãn góc nhỏ Ô 1..4 (chỉ hiển thị trên web preview, không vẽ vào file xuất)
+        const badge = document.createElement("span");
+        badge.className = "absolute top-2 left-2 z-10 px-2 py-0.5 rounded bg-black/70 text-white text-[10px] font-bold pointer-events-none";
+        badge.textContent = `Ô ${i + 1}`;
+        cell.appendChild(badge);
 
-      items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      archiveRecords = items;
-      updateArchiveCountBadge();
-      renderArchiveItems();
-    }
+        if (slotData.img) {
+          const imgEl = document.createElement("img");
+          imgEl.src = slotData.img.src;
+          imgEl.draggable = false;
+          imgEl.className = `w-full h-full object-cover pointer-events-none select-none ${getFilterClass()}`;
+          imgEl.style.transform = `translate(${slotData.offsetX}px, ${slotData.offsetY}px) scale(${slotData.zoom})`;
+          cell.appendChild(imgEl);
 
-    async function saveRecordToStorage(record) {
-      archiveRecords = [record, ...archiveRecords.filter(x => x.id !== record.id)];
-      updateArchiveCountBadge();
-
-      try {
-        const db = await openArchiveDb();
-        await new Promise((resolve) => {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).put(record);
-          tx.oncomplete = () => resolve(true);
-          tx.onerror = () => resolve(false);
-        });
-      } catch (_) {
-        try {
-          localStorage.setItem('httl_trungtin_archive_v2', JSON.stringify(archiveRecords.slice(0, 10)));
-        } catch (__) {}
-      }
-      renderArchiveItems();
-    }
-
-    async function deleteRecordFromStorage(id) {
-      archiveRecords = archiveRecords.filter(x => x.id !== id);
-      updateArchiveCountBadge();
-
-      try {
-        const db = await openArchiveDb();
-        await new Promise((resolve) => {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).delete(id);
-          tx.oncomplete = () => resolve(true);
-          tx.onerror = () => resolve(false);
-        });
-      } catch (_) {
-        try {
-          localStorage.setItem('httl_trungtin_archive_v2', JSON.stringify(archiveRecords.slice(0, 10)));
-        } catch (__) {}
-      }
-      renderArchiveItems();
-      showToast('Đã xóa tờ báo khỏi lưu trữ.', '🗑️');
-    }
-
-    function updateArchiveCountBadge() {
-      const badge = document.getElementById('archiveCountBadge');
-      if (badge) badge.textContent = String(archiveRecords.length);
-      const zipCount = document.getElementById('adminZipCount');
-      if (zipCount) zipCount.textContent = String(archiveRecords.length);
-      if (isAdminAuthenticated) {
-        renderAdminRecords();
-      }
-    }
-
-    // =========================================================================
-    // ĐỒNG BỘ NỘI DUNG CHỮ TRÊN TỜ BÁO
-    // =========================================================================
-    function syncAllTextFields() {
-      const sigVal = (document.getElementById('fieldSignature')?.value || '').trim() || 'Gia đình Hội Thánh Trung Tín';
-      const capVal = (document.getElementById('fieldCaption')?.value || '').trim() || 'Và Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta, đầy ân điển và lẽ thật. — Bình an Giáng Sinh cùng gia đình Hội Thánh Tin Lành Trung Tín!';
-      const msgVal = (document.getElementById('fieldMessage')?.value || '').trim() || 'Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta, đem ánh sáng cứu chuộc và niềm hy vọng bình an cho mọi tấm lòng.';
-      const scrVal = (document.getElementById('fieldScripture')?.value || '').trim() || 'Giăng 1:14 — “Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta...”';
-
-      const sigEl = document.getElementById('newspaperSignatureDisplay');
-      const capEl = document.getElementById('newspaperCaptionDisplay');
-      const msgEl = document.getElementById('newspaperMessageDisplay');
-      const scrEl = document.getElementById('newspaperScriptureDisplay');
-
-      if (sigEl) sigEl.textContent = sigVal;
-      if (capEl) capEl.textContent = capVal;
-      if (msgEl) msgEl.textContent = msgVal;
-      if (scrEl) scrEl.textContent = scrVal;
-    }
-
-    // =========================================================================
-    // BỐ CỤC 1, 2, 3, 4 KHUNG ẢNH & CHỌN Ô
-    // =========================================================================
-    function chooseLayoutCount(count) {
-      layoutCount = Math.min(4, Math.max(1, Number(count) || 1));
-
-      for (let n = 1; n <= 4; n++) {
-        const btn = document.getElementById(`layoutBtn-${n}`);
-        if (!btn) continue;
-        if (n === layoutCount) {
-          btn.className = 'py-2 px-2.5 rounded-xl bg-[#8B1E1E] text-white border border-[#8B1E1E] font-semibold text-xs transition';
+          // Cho phép kéo chuột / chạm tay để di chuyển vị trí ảnh trong ô
+          attachDragHandlers(cell, i);
         } else {
-          btn.className = 'py-2 px-2.5 rounded-xl bg-[#2A251F] hover:bg-[#383129] text-[#E6DEC9] border border-[#433B31] font-semibold text-xs transition';
+          const placeholder = document.createElement("div");
+          placeholder.className = "text-center px-3 pointer-events-none";
+          if (state.layout === 1) {
+            placeholder.innerHTML = `<p class="font-newspaper-serif italic text-sm sm:text-base text-[#4a4238]">Khung Ảnh Trang Nhất — Hội Thánh Tin Lành Trung Tín</p>`;
+          } else {
+            placeholder.innerHTML = `
+              <p class="font-newspaper-serif italic text-xs sm:text-sm text-[#4a4238]">Ô ${i + 1} — Hội Thánh Tin Lành Trung Tín</p>
+              <p class="text-[10px] text-[#6b6054] mt-0.5">Bấm Bật Camera hoặc Tải Ảnh</p>
+            `;
+          }
+          cell.appendChild(placeholder);
         }
-      }
 
-      const summaryEl = document.getElementById('currentLayoutSummary');
-      if (summaryEl) summaryEl.textContent = `${layoutCount} Khung`;
-
-      const gridWrap = document.getElementById('layoutGridWrapper');
-      if (gridWrap) {
-        if (layoutCount === 1) {
-          gridWrap.className = 'w-full h-full grid grid-cols-1 grid-rows-1 bg-[#1C1B18] gap-[2px]';
-        } else if (layoutCount === 2) {
-          gridWrap.className = 'w-full h-full grid grid-cols-2 grid-rows-1 bg-[#1C1B18] gap-[2px]';
-        } else if (layoutCount === 3) {
-          gridWrap.className = 'w-full h-full grid grid-cols-3 grid-rows-1 bg-[#1C1B18] gap-[2px]';
-        } else {
-          gridWrap.className = 'w-full h-full grid grid-cols-2 grid-rows-2 bg-[#1C1B18] gap-[2px]';
-        }
-      }
-
-      const slotBtnWrap = document.getElementById('slotSelectorButtons');
-      if (slotBtnWrap) {
-        slotBtnWrap.className = layoutCount === 1
-          ? 'grid grid-cols-1 gap-1.5'
-          : layoutCount === 2
-            ? 'grid grid-cols-2 gap-1.5'
-            : layoutCount === 3
-              ? 'grid grid-cols-3 gap-1.5'
-              : 'grid grid-cols-4 gap-1.5';
-      }
-
-      for (let i = 0; i < 4; i++) {
-        const cellBox = document.getElementById(`cellBox-${i}`);
-        const pickBtn = document.getElementById(`pickSlotBtn-${i}`);
-        const visible = i < layoutCount;
-        if (cellBox) cellBox.classList.toggle('hidden', !visible);
-        if (pickBtn) pickBtn.classList.toggle('hidden', !visible);
-      }
-
-      if (activeSlot >= layoutCount) {
-        activeSlot = 0;
-      }
-
-      chooseActiveSlot(activeSlot);
-      setTimeout(() => {
-        for (let i = 0; i < layoutCount; i++) {
-          renderSlotImage(i);
-        }
-        positionCameraOverlayOnActiveSlot();
-      }, 40);
-    }
-
-    function chooseActiveSlot(idx) {
-      if (idx < 0 || idx >= layoutCount) idx = 0;
-      activeSlot = idx;
-
-      const slotText = document.getElementById('activeSlotText');
-      if (slotText) slotText.textContent = `Đang chọn: Ô ${activeSlot + 1}`;
-
-      const capBtnText = document.getElementById('captureActiveSlotText');
-      if (capBtnText) capBtnText.textContent = `Chụp Ảnh Vào Ô ${activeSlot + 1}`;
-
-      const seqBtnText = document.getElementById('captureSequenceText');
-      if (seqBtnText) {
-        seqBtnText.textContent = layoutCount === 1
-          ? 'Chụp Đếm Ngược 3s'
-          : `Chụp Liên Tiếp ${layoutCount} Ô`;
-      }
-
-      const zoomTitle = document.getElementById('zoomSlotTitle');
-      if (zoomTitle) {
-        zoomTitle.textContent = `Thu phóng Ô ${activeSlot + 1} (kéo ảnh trong Ô ${activeSlot + 1})`;
-      }
-
-      for (let i = 0; i < 4; i++) {
-        const box = document.getElementById(`cellBox-${i}`);
-        const btn = document.getElementById(`pickSlotBtn-${i}`);
-        const isSel = i === activeSlot;
-
-        if (box) box.classList.toggle('cell-selected', isSel);
-        if (btn) {
-          btn.className = isSel
-            ? 'py-1.5 px-2 rounded-lg text-xs font-bold bg-[#8B1E1E] text-white border border-[#8B1E1E] transition'
-            : 'py-1.5 px-2 rounded-lg text-xs font-bold bg-[#322C24] text-[#D4CBB6] border border-[#453D32] transition';
-        }
-      }
-
-      const slider = document.getElementById('slotZoomSlider');
-      const pct = document.getElementById('zoomPercentDisplay');
-      const sc = slotData[activeSlot].scale || 1;
-      if (slider) slider.value = String(sc);
-      if (pct) pct.textContent = `${Math.round(sc * 100)}%`;
-
-      positionCameraOverlayOnActiveSlot();
-    }
-
-    function getFilterCssClass() {
-      if (filterMode === 'bw') return 'filter-bw';
-      if (filterMode === 'warm') return 'filter-warm';
-      if (filterMode === 'natural') return 'filter-natural';
-      return 'filter-vintage';
-    }
-
-    function applyFilterStyle(mode) {
-      filterMode = mode || 'vintage';
-      ['vintage', 'bw', 'warm', 'natural'].forEach((m) => {
-        const btn = document.getElementById(`filterBtn-${m}`);
-        if (!btn) return;
-        if (m === filterMode) {
-          btn.className = 'py-2 px-1.5 rounded-lg text-xs font-semibold bg-[#8B1E1E] text-white border border-[#8B1E1E] transition';
-        } else {
-          btn.className = 'py-2 px-1.5 rounded-lg text-xs font-semibold bg-[#2A251F] hover:bg-[#383129] text-[#D4CBB6] border border-[#40382E] transition';
-        }
-      });
-
-      const cls = getFilterCssClass();
-      for (let i = 0; i < 4; i++) {
-        const img = document.getElementById(`cellImg-${i}`);
-        if (img) {
-          img.classList.remove('filter-vintage', 'filter-bw', 'filter-warm', 'filter-natural');
-          img.classList.add(cls);
-        }
-      }
-
-      const vid = document.getElementById('liveCameraVideo');
-      if (vid) {
-        vid.classList.remove('filter-vintage', 'filter-bw', 'filter-warm', 'filter-natural');
-        vid.classList.add(cls);
+        grid.appendChild(cell);
       }
     }
 
-    function renderSlotImage(idx) {
-      const box = document.getElementById(`cellBox-${idx}`);
-      const img = document.getElementById(`cellImg-${idx}`);
-      const emptyEl = document.getElementById(`cellEmpty-${idx}`);
-      const st = slotData[idx];
-      if (!box || !img || !st || !st.hasPhoto || !st.natW || !st.natH) return;
+    function attachDragHandlers(element, slotIndex) {
+      let isDragging = false;
+      let startX = 0;
+      let startY = 0;
 
-      const boxW = box.clientWidth || 300;
-      const boxH = box.clientHeight || 200;
-      const coverScale = Math.max(boxW / st.natW, boxH / st.natH);
-      const finalScale = coverScale * (st.scale || 1);
-      const drawW = st.natW * finalScale;
-      const drawH = st.natH * finalScale;
-
-      const maxPanX = Math.max(0, (drawW - boxW) / 2);
-      const maxPanY = Math.max(0, (drawH - boxH) / 2);
-      st.panX = Math.max(-maxPanX, Math.min(maxPanX, st.panX || 0));
-      st.panY = Math.max(-maxPanY, Math.min(maxPanY, st.panY || 0));
-
-      const left = (boxW - drawW) / 2 + st.panX;
-      const top = (boxH - drawH) / 2 + st.panY;
-
-      img.style.width = `${drawW}px`;
-      img.style.height = `${drawH}px`;
-      img.style.left = `${left}px`;
-      img.style.top = `${top}px`;
-      img.classList.remove('hidden');
-      if (emptyEl) emptyEl.classList.add('hidden');
-    }
-
-    function setPhotoIntoSlot(idx, dataUrl) {
-      const img = document.getElementById(`cellImg-${idx}`);
-      if (!img) return;
-      img.onload = () => {
-        slotData[idx].hasPhoto = true;
-        slotData[idx].natW = img.naturalWidth || 800;
-        slotData[idx].natH = img.naturalHeight || 600;
-        slotData[idx].scale = 1;
-        slotData[idx].panX = 0;
-        slotData[idx].panY = 0;
-        if (idx === activeSlot) {
-          const slider = document.getElementById('slotZoomSlider');
-          const pct = document.getElementById('zoomPercentDisplay');
-          if (slider) slider.value = '1';
-          if (pct) pct.textContent = '100%';
-        }
-        renderSlotImage(idx);
+      const onStart = (clientX, clientY) => {
+        isDragging = true;
+        startX = clientX - state.slots[slotIndex].offsetX;
+        startY = clientY - state.slots[slotIndex].offsetY;
       };
-      img.src = dataUrl;
+
+      const onMove = (clientX, clientY) => {
+        if (!isDragging) return;
+        state.slots[slotIndex].offsetX = clientX - startX;
+        state.slots[slotIndex].offsetY = clientY - startY;
+        const img = element.querySelector("img");
+        if (img) {
+          img.style.transform = `translate(${state.slots[slotIndex].offsetX}px, ${state.slots[slotIndex].offsetY}px) scale(${state.slots[slotIndex].zoom})`;
+        }
+      };
+
+      const onEnd = () => {
+        isDragging = false;
+      };
+
+      element.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        selectSlot(slotIndex);
+        onStart(e.clientX, e.clientY);
+      });
+      window.addEventListener("mousemove", (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener("mouseup", onEnd);
+
+      element.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) {
+          selectSlot(slotIndex);
+          onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      element.addEventListener("touchmove", (e) => {
+        if (isDragging && e.touches.length === 1) {
+          e.preventDefault();
+          onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+      element.addEventListener("touchend", onEnd);
     }
 
-    function onZoomSliderChanged(val) {
-      const num = parseFloat(val) || 1;
-      slotData[activeSlot].scale = num;
-      const pct = document.getElementById('zoomPercentDisplay');
-      if (pct) pct.textContent = `${Math.round(num * 100)}%`;
-      renderSlotImage(activeSlot);
+    // =========================================================================
+    // BỘ LỌC MÀU SẮC & THU PHÓNG ẢNH
+    // =========================================================================
+    function setFilter(filterName) {
+      state.filter = filterName;
+      ["vintage", "bw", "warm", "original"].forEach((key) => {
+        const btn = document.getElementById(`filter-${key}`);
+        if (key === filterName) {
+          btn.className = "filter-btn py-2 px-2 rounded-xl text-xs font-bold transition border bg-[#8c1d1d] border-[#c23b3b] text-white shadow";
+        } else {
+          btn.className = "filter-btn py-2 px-2 rounded-xl text-xs font-semibold transition border bg-[#2b221e] border-[#3d312c] text-[#d6c9be] hover:bg-[#362b26]";
+        }
+      });
+      renderPaperPhotoGrid();
     }
 
-    function resetCurrentSlotTransform() {
-      slotData[activeSlot].scale = 1;
-      slotData[activeSlot].panX = 0;
-      slotData[activeSlot].panY = 0;
-      const slider = document.getElementById('slotZoomSlider');
-      const pct = document.getElementById('zoomPercentDisplay');
-      if (slider) slider.value = '1';
-      if (pct) pct.textContent = '100%';
-      renderSlotImage(activeSlot);
+    function updateSlotZoom(val) {
+      const zoomFactor = parseInt(val, 10) / 100;
+      state.slots[state.activeSlot].zoom = zoomFactor;
+      document.getElementById("zoom-value-label").textContent = `${val}%`;
+      renderPaperPhotoGrid();
     }
 
-    function setupSlotDragGestures() {
-      for (let i = 0; i < 4; i++) {
-        const box = document.getElementById(`cellBox-${i}`);
-        if (!box) continue;
-        let dragging = false;
-        let startX = 0;
-        let startY = 0;
-        let origPanX = 0;
-        let origPanY = 0;
+    function resetActiveSlotTransform() {
+      state.slots[state.activeSlot].zoom = 1;
+      state.slots[state.activeSlot].offsetX = 0;
+      state.slots[state.activeSlot].offsetY = 0;
+      updateSlotButtonsUI();
+      renderPaperPhotoGrid();
+      showToast(`Đã đặt lại vị trí ảnh tại Ô ${state.activeSlot + 1}`, "info");
+    }
 
-        box.addEventListener('pointerdown', (e) => {
-          chooseActiveSlot(i);
-          if (!slotData[i].hasPhoto) return;
-          dragging = true;
-          startX = e.clientX;
-          startY = e.clientY;
-          origPanX = slotData[i].panX || 0;
-          origPanY = slotData[i].panY || 0;
-          try { box.setPointerCapture(e.pointerId); } catch (_) {}
-        });
-
-        box.addEventListener('pointermove', (e) => {
-          if (!dragging) return;
-          slotData[i].panX = origPanX + (e.clientX - startX);
-          slotData[i].panY = origPanY + (e.clientY - startY);
-          renderSlotImage(i);
-        });
-
-        const endDrag = () => { dragging = false; };
-        box.addEventListener('pointerup', endDrag);
-        box.addEventListener('pointercancel', endDrag);
+    // =========================================================================
+    // CAMERA TRỰC TIẾP & CHỤP ĐẾM NGƯỢC 5 GIÂY LIÊN HOÀN
+    // =========================================================================
+    async function handleCameraPrimaryAction() {
+      if (!state.cameraStream) {
+        await startCamera();
+      } else {
+        // Nếu camera đã bật, bấm nút chính sẽ chạy chụp tự động theo số khung đang chọn
+        startAutoSequenceCapture();
       }
     }
 
+    async function startCamera() {
+      try {
+        if (state.cameraStream) {
+          state.cameraStream.getTracks().forEach((t) => t.stop());
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: state.facingMode,
+            width: { ideal: 1280 },
+            height: { ideal: 960 }
+          },
+          audio: false
+        });
+        state.cameraStream = stream;
+        const video = document.getElementById("camera-video");
+        video.srcObject = stream;
+
+        document.getElementById("camera-box").classList.remove("hidden");
+        document.getElementById("camera-capture-controls").classList.remove("hidden");
+        document.getElementById("camera-status-pill").textContent = "Camera đang bật";
+        document.getElementById("camera-status-pill").className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700";
+
+        document.getElementById("btn-camera-main-text").textContent = "Chụp Ngay (Đếm 5s)";
+        showToast("Đã bật camera! Sẵn sàng chụp ảnh.", "success");
+      } catch (err) {
+        showToast("Không thể truy cập camera. Vui lòng cấp quyền camera trên trình duyệt!", "error");
+      }
+    }
+
+    function stopCamera() {
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach((t) => t.stop());
+        state.cameraStream = null;
+      }
+      state.isCountingDown = false;
+      document.getElementById("countdown-overlay").classList.add("hidden");
+      document.getElementById("camera-box").classList.add("hidden");
+      document.getElementById("camera-capture-controls").classList.add("hidden");
+      document.getElementById("camera-status-pill").textContent = "Camera tắt";
+      document.getElementById("camera-status-pill").className = "px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#2e2521] text-[#a8998e] border border-[#42352f]";
+      document.getElementById("btn-camera-main-text").textContent = "Bật Camera";
+    }
+
+    function toggleMirrorCamera() {
+      state.mirrored = !state.mirrored;
+      const video = document.getElementById("camera-video");
+      video.style.transform = state.mirrored ? "scaleX(-1)" : "scaleX(1)";
+    }
+
+    async function switchCameraDevice() {
+      state.facingMode = state.facingMode === "user" ? "environment" : "user";
+      await startCamera();
+    }
+
+    function runCountdownForSlot(slotIndex, totalCount) {
+      return new Promise((resolve) => {
+        selectSlot(slotIndex);
+        const overlay = document.getElementById("countdown-overlay");
+        const numEl = document.getElementById("countdown-number");
+        const stepEl = document.getElementById("countdown-step-text");
+
+        overlay.classList.remove("hidden");
+        stepEl.textContent = `Đang chụp Ô ${slotIndex + 1} / ${totalCount}`;
+
+        let secondsLeft = 5;
+        numEl.textContent = secondsLeft;
+        playBeep(740, 0.1);
+
+        const timer = setInterval(() => {
+          if (!state.isCountingDown || !state.cameraStream) {
+            clearInterval(timer);
+            overlay.classList.add("hidden");
+            resolve(false);
+            return;
+          }
+
+          secondsLeft -= 1;
+          if (secondsLeft > 0) {
+            numEl.textContent = secondsLeft;
+            playBeep(740, 0.1);
+          } else {
+            clearInterval(timer);
+            overlay.classList.add("hidden");
+            captureVideoFrameToSlot(slotIndex);
+            resolve(true);
+          }
+        }, 1000);
+      });
+    }
+
+    function captureVideoFrameToSlot(slotIndex) {
+      const video = document.getElementById("camera-video");
+      if (!video || !video.videoWidth) return;
+
+      const tempCanvas = document.createElement("canvas");
+      tempCanvas.width = video.videoWidth;
+      tempCanvas.height = video.videoHeight;
+      const ctx = tempCanvas.getContext("2d");
+
+      if (state.mirrored) {
+        ctx.translate(tempCanvas.width, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(video, 0, 0, tempCanvas.width, tempCanvas.height);
+
+      const img = new Image();
+      img.onload = () => {
+        state.slots[slotIndex] = { img, zoom: 1, offsetX: 0, offsetY: 0 };
+        updateSlotButtonsUI();
+        renderPaperPhotoGrid();
+      };
+      img.src = tempCanvas.toDataURL("image/png");
+      triggerFlashEffect();
+    }
+
+    // Chụp chuỗi tự động từ Ô 1 đến Ô cuối cùng (mỗi ô 5s)
+    async function startAutoSequenceCapture() {
+      if (!state.cameraStream) {
+        await startCamera();
+      }
+      if (state.isCountingDown) return;
+
+      state.isCountingDown = true;
+      const total = state.layout;
+      showToast(`Bắt đầu chụp tự động ${total} khung (mỗi khung 5 giây)...`, "info");
+
+      for (let i = 0; i < total; i++) {
+        if (!state.isCountingDown) break;
+        const ok = await runCountdownForSlot(i, total);
+        if (!ok) break;
+        if (i < total - 1) {
+          // Nghỉ 0.8 giây giữa các khung để khách đổi dáng
+          await new Promise((r) => setTimeout(r, 800));
+        }
+      }
+
+      state.isCountingDown = false;
+      showToast(`Hoàn tất chụp ${total} khung ảnh lên mặt báo!`, "success");
+    }
+
+    // Chụp riêng 1 ô đang chọn với đếm ngược 5s
+    async function startSingleSlotCountdown() {
+      if (!state.cameraStream) {
+        await startCamera();
+      }
+      if (state.isCountingDown) return;
+
+      state.isCountingDown = true;
+      await runCountdownForSlot(state.activeSlot, state.layout);
+      state.isCountingDown = false;
+      showToast(`Đã chụp xong ảnh vào Ô ${state.activeSlot + 1}!`, "success");
+    }
+
     // =========================================================================
-    // TẢI ẢNH TỪ THIẾT BỊ (1 ĐẾN 4 ẢNH)
+    // TẢI ẢNH CÓ SẴN TỪ THIẾT BỊ (1 ĐẾN 4 ẢNH)
     // =========================================================================
-    function onPhotoFilesSelected(event) {
+    function handleFilesUploaded(event) {
       const files = Array.from(event.target.files || []);
       if (!files.length) return;
 
-      files.slice(0, 4).forEach((file, offset) => {
-        if (!file.type.startsWith('image/')) return;
-        const targetIdx = files.length === 1
-          ? activeSlot
-          : Math.min(layoutCount - 1, offset);
+      // Nếu tải nhiều ảnh hơn số khung hiện tại, tự động mở rộng số khung (tối đa 4)
+      const neededSlots = Math.min(4, state.activeSlot + files.length);
+      if (neededSlots > state.layout) {
+        setLayout(neededSlots);
+      }
 
+      files.slice(0, 4).forEach((file, idx) => {
+        const targetIndex = (state.activeSlot + idx) % 4;
         const reader = new FileReader();
-        reader.onload = (ev) => {
-          if (typeof ev.target?.result === 'string') {
-            setPhotoIntoSlot(targetIdx, ev.target.result);
-          }
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            state.slots[targetIndex] = { img, zoom: 1, offsetX: 0, offsetY: 0 };
+            if (targetIndex >= state.layout) {
+              setLayout(targetIndex + 1);
+            } else {
+              updateSlotButtonsUI();
+              renderPaperPhotoGrid();
+            }
+          };
+          img.src = e.target.result;
         };
         reader.readAsDataURL(file);
       });
 
-      if (files.length > 1 && layoutCount < Math.min(4, files.length)) {
-        chooseLayoutCount(Math.min(4, files.length));
-      }
+      showToast(`Đã tải ${Math.min(4, files.length)} ảnh lên trang báo!`, "success");
+      event.target.value = "";
+    }
 
-      showToast(`Đã tải ${Math.min(4, files.length)} ảnh lên tờ báo.`, '🖼️');
-      event.target.value = '';
+    function clearAllPhotos() {
+      for (let i = 0; i < 4; i++) {
+        state.slots[i] = { img: null, zoom: 1, offsetX: 0, offsetY: 0 };
+      }
+      selectSlot(0);
+      showToast("Đã xóa toàn bộ ảnh trên các khung.", "info");
     }
 
     // =========================================================================
-    // CAMERA TRỰC TIẾP
+    // ĐỒNG BỘ CHỮ TRÊN TỜ BÁO
     // =========================================================================
-    function showCameraNotice(text) {
-      const box = document.getElementById('cameraNoticeBox');
-      const msg = document.getElementById('cameraNoticeMessage');
-      if (box && msg) {
-        msg.textContent = text;
-        box.classList.remove('hidden');
-      }
+    function syncTextsToPaper() {
+      const caption = document.getElementById("input-caption").value.trim();
+      const message = document.getElementById("input-message").value.trim();
+      const scripture = document.getElementById("input-scripture").value.trim();
+      const signature = document.getElementById("input-signature").value.trim();
+
+      document.getElementById("paper-caption").textContent = caption || " ";
+      document.getElementById("paper-message").textContent = message || " ";
+      document.getElementById("paper-scripture").textContent = scripture || " ";
+      document.getElementById("paper-signature").textContent = signature || "Gia đình Hội Thánh Trung Tín";
     }
 
-    function hideCameraNotice() {
-      const box = document.getElementById('cameraNoticeBox');
-      if (box) box.classList.add('hidden');
-    }
-
-    function positionCameraOverlayOnActiveSlot() {
-      const overlay = document.getElementById('cameraOverlayFrame');
-      const stage = document.getElementById('photoStage');
-      const cell = document.getElementById(`cellBox-${activeSlot}`);
-      const tag = document.getElementById('cameraOverlayTag');
-      if (!overlay || !stage || !cell || !camActive) return;
-
-      const stageRect = stage.getBoundingClientRect();
-      const cellRect = cell.getBoundingClientRect();
-      if (!stageRect.width || !cellRect.width) return;
-
-      overlay.style.left = `${cellRect.left - stageRect.left}px`;
-      overlay.style.top = `${cellRect.top - stageRect.top}px`;
-      overlay.style.width = `${cellRect.width}px`;
-      overlay.style.height = `${cellRect.height}px`;
-      if (tag) tag.textContent = `LIVE • Ô ${activeSlot + 1}`;
-    }
-
-    function applyVideoMirrorStyle() {
-      const vid = document.getElementById('liveCameraVideo');
-      if (!vid) return;
-      vid.style.transform = camMirror ? 'scaleX(-1)' : 'scaleX(1)';
-    }
-
-    async function togglePersonalCamera() {
-      if (camActive) {
-        stopPersonalCamera();
-        return;
-      }
-
-      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
-        showCameraNotice('Trình duyệt hoặc khung hiển thị hiện tại chưa hỗ trợ truy cập camera trực tiếp. Bạn vẫn có thể bấm "Tải Ảnh" để chọn ảnh từ máy.');
-        showToast('Trình duyệt không hỗ trợ camera trực tiếp.', '⚠️');
-        return;
-      }
-
-      try {
-        if (navigator.permissions && typeof navigator.permissions.query === 'function') {
-          const perm = await navigator.permissions.query({ name: 'camera' }).catch(() => null);
-          if (perm && perm.state === 'denied') {
-            showCameraNotice('Quyền Camera đang bị từ chối trong cài đặt trình duyệt. Hãy bật lại quyền Camera hoặc dùng nút "Tải Ảnh".');
-            showToast('Quyền Camera đang bị chặn.', '⚠️');
-            return;
-          }
-        }
-      } catch (_) {}
-
-      const constraintsList = [
-        { video: { facingMode: camFacing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
-        { video: { facingMode: camFacing }, audio: false },
-        { video: true, audio: false }
-      ];
-
-      let stream = null;
-      for (const c of constraintsList) {
-        try {
-          stream = await navigator.mediaDevices.getUserMedia(c);
-          if (stream) break;
-        } catch (_) {}
-      }
-
-      if (!stream) {
-        showCameraNotice('Không thể mở camera (có thể do thiết bị không có webcam hoặc khung nhúng chặn quyền camera). Bạn hãy dùng nút "Tải Ảnh" để chọn ảnh từ máy.');
-        showToast('Chưa thể mở camera trực tiếp.', '⚠️');
-        return;
-      }
-
-      camStream = stream;
-      camActive = true;
-      hideCameraNotice();
-
-      const video = document.getElementById('liveCameraVideo');
-      if (video) {
-        video.srcObject = camStream;
-        applyVideoMirrorStyle();
-        try { await video.play(); } catch (_) {}
-      }
-
-      document.getElementById('cameraLivePanel')?.classList.remove('hidden');
-      document.getElementById('cameraOverlayFrame')?.classList.remove('hidden');
-      document.getElementById('toggleCameraLabel').textContent = 'Tắt Camera';
-      document.getElementById('toggleCameraIcon').textContent = '⏹️';
-      const pill = document.getElementById('camStatePill');
-      if (pill) {
-        pill.textContent = '● Đang mở';
-        pill.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-900/80 text-emerald-200 font-semibold';
-      }
-
-      positionCameraOverlayOnActiveSlot();
-      showToast('Đã bật camera trực tiếp!', '📷');
-    }
-
-    function stopPersonalCamera() {
-      if (camStream) {
-        camStream.getTracks().forEach(t => {
-          try { t.stop(); } catch (_) {}
-        });
-        camStream = null;
-      }
-      camActive = false;
-      const video = document.getElementById('liveCameraVideo');
-      if (video) video.srcObject = null;
-
-      document.getElementById('cameraLivePanel')?.classList.add('hidden');
-      document.getElementById('cameraOverlayFrame')?.classList.add('hidden');
-      document.getElementById('toggleCameraLabel').textContent = 'Bật Camera';
-      document.getElementById('toggleCameraIcon').textContent = '📷';
-      const pill = document.getElementById('camStatePill');
-      if (pill) {
-        pill.textContent = 'Camera tắt';
-        pill.className = 'text-[11px] px-2 py-0.5 rounded-full bg-[#2C2721] text-[#C7BFA9]';
-      }
-    }
-
-    async function flipCameraLens() {
-      camFacing = camFacing === 'user' ? 'environment' : 'user';
-      camMirror = camFacing === 'user';
-      if (camActive) {
-        stopPersonalCamera();
-        await togglePersonalCamera();
-      }
-    }
-
-    function toggleCameraMirror() {
-      camMirror = !camMirror;
-      applyVideoMirrorStyle();
-      showToast(camMirror ? 'Đã bật lật gương camera.' : 'Đã tắt lật gương camera.', '🪞');
-    }
-
-    function triggerFlashVisual() {
-      const flash = document.getElementById('flashLayer');
-      if (!flash) return;
-      flash.classList.remove('hidden', 'flash-anim');
-      void flash.offsetWidth;
-      flash.classList.add('flash-anim');
-      setTimeout(() => {
-        flash.classList.add('hidden');
-        flash.classList.remove('flash-anim');
-      }, 450);
-    }
-
-    function grabFrameToSlot(slotIdx) {
-      const video = document.getElementById('liveCameraVideo');
-      if (!video || !camActive || !video.videoWidth || !video.videoHeight) return false;
-
-      const c = document.createElement('canvas');
-      c.width = video.videoWidth;
-      c.height = video.videoHeight;
-      const ctx = c.getContext('2d');
-      if (!ctx) return false;
-
-      if (camMirror) {
-        ctx.translate(c.width, 0);
-        ctx.scale(-1, 1);
-      }
-      ctx.drawImage(video, 0, 0, c.width, c.height);
-      triggerFlashVisual();
-      setPhotoIntoSlot(slotIdx, c.toDataURL('image/jpeg', 0.92));
-      return true;
-    }
-
-    function captureIntoActiveSlot() {
-      if (!camActive) {
-        showToast('Hãy bật camera trước khi chụp.', '📷');
-        return;
-      }
-      if (grabFrameToSlot(activeSlot)) {
-        showToast(`Đã chụp ảnh vào Ô ${activeSlot + 1}!`, '📸');
-      }
-    }
-
-    function runCountdownStep(captionText, seconds = 3) {
-      return new Promise((resolve) => {
-        const banner = document.getElementById('countdownBanner');
-        const capEl = document.getElementById('countdownCaption');
-        const digEl = document.getElementById('countdownDigit');
-        if (!banner || !capEl || !digEl) {
-          resolve();
-          return;
-        }
-        let current = seconds;
-        capEl.textContent = captionText;
-        digEl.textContent = String(current);
-        banner.classList.remove('hidden');
-
-        const timer = setInterval(() => {
-          current -= 1;
-          if (current > 0) {
-            digEl.textContent = String(current);
-          } else {
-            clearInterval(timer);
-            banner.classList.add('hidden');
-            resolve();
-          }
-        }, 750);
-      });
-    }
-
-    async function captureAllSlotsInSequence() {
-      if (!camActive || sequenceRunning) {
-        if (!camActive) showToast('Hãy bật camera trước khi chụp.', '📷');
-        return;
-      }
-      sequenceRunning = true;
-      const total = layoutCount;
-      for (let i = 0; i < total; i++) {
-        chooseActiveSlot(i);
-        await runCountdownStep(total === 1 ? 'Chụp ảnh báo' : `Chụp Ô ${i + 1} / ${total}`, 3);
-        grabFrameToSlot(i);
-        if (i < total - 1) {
-          await new Promise(r => setTimeout(r, 400));
-        }
-      }
-      sequenceRunning = false;
-      showToast(total === 1 ? 'Đã chụp xong ảnh báo!' : `Đã chụp xong liên tiếp ${total} khung ảnh!`, '⚡');
+    function resetNewspaperTexts() {
+      document.getElementById("input-caption").value = "Và Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta, đầy ơn điển và lẽ thật. — Bình an Giáng Sinh cùng gia đình Hội Thánh Tin Lành Trung Tín!";
+      document.getElementById("input-message").value = "Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta, đem ánh sáng cứu chuộc và niềm hy vọng bình an cho mọi tấm lòng.";
+      document.getElementById("input-scripture").value = "Giăng 1:14 – “Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta...”";
+      document.getElementById("input-signature").value = "Gia đình Hội Thánh Trung Tín";
+      syncTextsToPaper();
+      showToast("Đã khôi phục nội dung mặt báo mặc định.", "info");
     }
 
     // =========================================================================
-    // VẼ CANVAS TỜ BÁO ĐỘ PHÂN GIẢI CAO (1200 x 1600)
+    // VẼ XUẤT TỜ BÁO ĐỘ PHÂN GIẢI CAO (CANVAS 1200 x 1650)
     // =========================================================================
-    function getCanvasFilterString() {
-      if (filterMode === 'bw') return 'grayscale(100%) contrast(118%) brightness(102%)';
-      if (filterMode === 'warm') return 'sepia(14%) saturate(112%) contrast(104%) brightness(102%)';
-      if (filterMode === 'natural') return 'none';
-      return 'sepia(24%) contrast(106%) brightness(98%) saturate(85%)';
-    }
-
-    function drawWrappedLines(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
-      const words = String(text || '').split(/\s+/).filter(Boolean);
-      const lines = [];
-      let current = '';
-
-      for (const w of words) {
-        const test = current ? `${current} ${w}` : w;
-        if (ctx.measureText(test).width <= maxWidth) {
-          current = test;
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(/\s+/);
+      let line = "";
+      let currentY = y;
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          ctx.fillText(line.trim(), x, currentY);
+          line = words[n] + " ";
+          currentY += lineHeight;
         } else {
-          if (current) lines.push(current);
-          current = w;
-          if (maxLines && lines.length >= maxLines) break;
+          line = testLine;
         }
       }
-      if (current && (!maxLines || lines.length < maxLines)) {
-        lines.push(current);
-      }
-
-      lines.forEach((line, idx) => {
-        ctx.fillText(line, x, y + idx * lineHeight);
-      });
-      return y + lines.length * lineHeight;
+      ctx.fillText(line.trim(), x, currentY);
+      return currentY + lineHeight;
     }
 
-    function getCellRectsInCanvas(sx, sy, sw, sh, count) {
-      const gap = 4;
-      if (count === 1) {
-        return [{ x: sx, y: sy, w: sw, h: sh }];
+    function getCanvasFilterString() {
+      switch (state.filter) {
+        case "vintage": return "sepia(28%) contrast(106%) brightness(98%) saturate(82%)";
+        case "bw": return "grayscale(100%) contrast(118%) brightness(98%)";
+        case "warm": return "sepia(16%) saturate(115%) brightness(103%) contrast(103%)";
+        default: return "none";
       }
-      if (count === 2) {
-        const w = (sw - gap) / 2;
-        return [
-          { x: sx, y: sy, w, h: sh },
-          { x: sx + w + gap, y: sy, w, h: sh }
-        ];
-      }
-      if (count === 3) {
-        const w = (sw - gap * 2) / 3;
-        return [
-          { x: sx, y: sy, w, h: sh },
-          { x: sx + w + gap, y: sy, w, h: sh },
-          { x: sx + (w + gap) * 2, y: sy, w, h: sh }
-        ];
-      }
-      const w = (sw - gap) / 2;
-      const h = (sh - gap) / 2;
-      return [
-        { x: sx, y: sy, w, h },
-        { x: sx + w + gap, y: sy, w, h },
-        { x: sx, y: sy + h + gap, w, h },
-        { x: sx + w + gap, y: sy + h + gap, w, h }
-      ];
     }
 
-    function renderNewspaperDataUrl() {
+    function drawSlotImageCover(ctx, slotData, boxX, boxY, boxW, boxH, slotLabel) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(boxX, boxY, boxW, boxH);
+      ctx.clip();
+
+      // Nền mặc định của ô ảnh
+      ctx.fillStyle = "#d9cfbe";
+      ctx.fillRect(boxX, boxY, boxW, boxH);
+
+      if (slotData.img) {
+        const img = slotData.img;
+        const imgRatio = img.width / img.height;
+        const boxRatio = boxW / boxH;
+
+        let drawW, drawH;
+        if (imgRatio > boxRatio) {
+          drawH = boxH;
+          drawW = boxH * imgRatio;
+        } else {
+          drawW = boxW;
+          drawH = boxW / imgRatio;
+        }
+
+        // Quy đổi độ dịch chuyển từ preview sang canvas 1200px
+        const previewGrid = document.getElementById("paper-photo-grid");
+        const scaleRatio = previewGrid ? (1050 / previewGrid.clientWidth) : 1.7;
+
+        const zoom = slotData.zoom || 1;
+        drawW *= zoom;
+        drawH *= zoom;
+
+        const centerX = boxX + boxW / 2 + (slotData.offsetX * scaleRatio);
+        const centerY = boxY + boxH / 2 + (slotData.offsetY * scaleRatio);
+
+        ctx.filter = getCanvasFilterString();
+        ctx.drawImage(img, centerX - drawW / 2, centerY - drawH / 2, drawW, drawH);
+        ctx.filter = "none";
+      } else {
+        ctx.fillStyle = "#4a4238";
+        ctx.font = "italic 24px 'Lora', Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(slotLabel, boxX + boxW / 2, boxY + boxH / 2);
+      }
+
+      ctx.restore();
+    }
+
+    function renderNewspaperToCanvas() {
+      const canvas = document.getElementById("export-canvas");
       const W = 1200;
-      const H = 1600;
-      const canvas = document.createElement('canvas');
+      const H = 1660;
       canvas.width = W;
       canvas.height = H;
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext("2d");
 
-      // Nền giấy kem cổ điển
-      ctx.fillStyle = '#F7F3E8';
+      // 1. Nền giấy báo cổ
+      ctx.fillStyle = "#f6f2e9";
       ctx.fillRect(0, 0, W, H);
 
-      // Viền kép sắc nét
-      ctx.strokeStyle = '#1C1B18';
+      // Hạt giấy nhẹ
+      ctx.fillStyle = "rgba(120, 100, 80, 0.045)";
+      for (let gx = 20; gx < W; gx += 24) {
+        for (let gy = 20; gy < H; gy += 24) {
+          ctx.fillRect(gx, gy, 2, 2);
+        }
+      }
+
+      // 2. Khung viền ngoài tờ báo
+      const margin = 42;
+      ctx.strokeStyle = "#1c1917";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(margin, margin, W - margin * 2, H - margin * 2);
+
+      const innerX = margin + 36;
+      const innerW = W - (margin + 36) * 2;
+
+      // 3. Header nhỏ trên cùng
+      ctx.fillStyle = "#292524";
+      ctx.font = "700 18px 'Be Vietnam Pro', sans-serif";
+      ctx.textBaseline = "alphabetic";
+      ctx.textAlign = "left";
+      ctx.fillText("ẤN BẢN ĐẶC BIỆT • MÙA GIÁNG SINH", innerX, 114);
+      ctx.textAlign = "right";
+      ctx.fillText("GIÁNG SINH 2026 • HTTL TRUNG TÍN", innerX + innerW, 114);
+
+      ctx.strokeStyle = "#a8a29e";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(innerX, 130);
+      ctx.lineTo(innerX + innerW, 130);
+      ctx.stroke();
+
+      // 4. Tên Hội Thánh & Măng-sét chính
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#8b1e1e";
+      ctx.font = "700 22px 'Playfair Display', Georgia, serif";
+      ctx.fillText("HỘI THÁNH TIN LÀNH TRUNG TÍN", W / 2, 174);
+
+      ctx.fillStyle = "#1c1917";
+      ctx.font = "900 76px 'Playfair Display', Georgia, serif";
+      ctx.fillText("TIN LÀNH GIÁNG SINH", W / 2, 248);
+
+      ctx.fillStyle = "#44403c";
+      ctx.font = "italic 22px 'Lora', Georgia, serif";
+      ctx.fillText("Ấn phẩm kỷ niệm & chụp ảnh lưu niệm mùa Đấng Christ giáng thế", W / 2, 286);
+
+      // Đường kẻ đôi đậm
+      ctx.strokeStyle = "#1c1917";
       ctx.lineWidth = 5;
-      ctx.strokeRect(36, 36, W - 72, H - 72);
-      ctx.lineWidth = 2;
-      ctx.strokeRect(48, 48, W - 96, H - 96);
-
-      const leftX = 82;
-      const rightX = W - 82;
-      const contentW = rightX - leftX;
-
-      // Dòng đầu trang
-      ctx.fillStyle = '#2C2A25';
-      ctx.font = '600 21px Inter, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('ẤN BẢN ĐẶC BIỆT • MÙA GIÁNG SINH', leftX, 92);
-      ctx.textAlign = 'right';
-      ctx.fillText('GIÁNG SINH 2026 • HTTL TRUNG TÍN', rightX, 92);
-
-      ctx.strokeStyle = '#B8B09E';
-      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(leftX, 114);
-      ctx.lineTo(rightX, 114);
+      ctx.moveTo(innerX, 310);
+      ctx.lineTo(innerX + innerW, 310);
       ctx.stroke();
 
-      // Tiêu đề hội thánh & báo
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#8B1E1E';
-      ctx.font = 'bold 28px Lora, Georgia, serif';
-      ctx.fillText('HỘI THÁNH TIN LÀNH TRUNG TÍN', W / 2, 162);
-
-      ctx.fillStyle = '#1C1B18';
-      ctx.font = '900 84px "Playfair Display", Georgia, serif';
-      ctx.fillText('TIN LÀNH GIÁNG SINH', W / 2, 248);
-
-      ctx.fillStyle = '#3B3831';
-      ctx.font = 'italic 25px Lora, Georgia, serif';
-      ctx.fillText('Ấn phẩm kỷ niệm & chụp ảnh lưu niệm mùa Đấng Christ giáng thế', W / 2, 290);
-
-      // Đường kẻ đôi
-      ctx.strokeStyle = '#1C1B18';
-      ctx.lineWidth = 6;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.moveTo(leftX, 316);
-      ctx.lineTo(rightX, 316);
-      ctx.stroke();
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(leftX, 326);
-      ctx.lineTo(rightX, 326);
+      ctx.moveTo(innerX, 319);
+      ctx.lineTo(innerX + innerW, 319);
       ctx.stroke();
 
-      // Huy hiệu chủ đề năm nay
-      const badgeText = 'CHỦ ĐỀ GIÁNG SINH NĂM NAY';
-      ctx.font = 'bold 21px Inter, sans-serif';
-      const badgeW = ctx.measureText(badgeText).width + 44;
-      const badgeH = 38;
-      const badgeX = (W - badgeW) / 2;
-      const badgeY = 346;
-      ctx.fillStyle = '#8B1E1E';
-      ctx.fillRect(badgeX, badgeY, badgeW, badgeH);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(badgeText, W / 2, badgeY + 26);
+      // 5. Chủ đề Giáng Sinh năm nay
+      const badgeW = 350;
+      const badgeH = 36;
+      ctx.fillStyle = "#8b1e1e";
+      ctx.fillRect(W / 2 - badgeW / 2, 342, badgeW, badgeH);
 
-      ctx.fillStyle = '#1C1B18';
-      ctx.font = '900 56px "Playfair Display", Georgia, serif';
-      ctx.fillText('NGÔI LỜI TRỞ NÊN XÁC THỊT', W / 2, 442);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 18px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("CHỦ ĐỀ GIÁNG SINH NĂM NAY", W / 2, 366);
 
-      ctx.strokeStyle = '#C5BEAE';
-      ctx.lineWidth = 2;
+      ctx.fillStyle = "#1c1917";
+      ctx.font = "800 46px 'Playfair Display', Georgia, serif";
+      ctx.fillText("NGÔI LỜI TRỞ NÊN XÁC THỊT", W / 2, 426);
+
+      ctx.strokeStyle = "#a8a29e";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(leftX, 468);
-      ctx.lineTo(rightX, 468);
+      ctx.moveTo(innerX, 452);
+      ctx.lineTo(innerX + innerW, 452);
       ctx.stroke();
 
-      // Khung ảnh trang nhất (1, 2, 3 hoặc 4 ô)
-      const stageX = leftX;
-      const stageY = 488;
-      const stageW = contentW;
-      const stageH = 688;
+      // 6. Vùng Khung Ảnh Trang Nhất (tỷ lệ 4:3)
+      const gridX = innerX;
+      const gridY = 474;
+      const gridW = innerW;
+      const gridH = Math.round(innerW * 0.72); // ~752px
 
-      ctx.fillStyle = '#DFD7C5';
-      ctx.fillRect(stageX, stageY, stageW, stageH);
+      ctx.fillStyle = "#1c1917";
+      ctx.fillRect(gridX - 3, gridY - 3, gridW + 6, gridH + 6);
 
-      const rects = getCellRectsInCanvas(stageX + 4, stageY + 4, stageW - 8, stageH - 8, layoutCount);
-      const cssFilter = getCanvasFilterString();
+      const gap = 4;
+      if (state.layout === 1) {
+        drawSlotImageCover(ctx, state.slots[0], gridX, gridY, gridW, gridH, "Khung Ảnh Trang Nhất — Hội Thánh Tin Lành Trung Tín");
+      } else if (state.layout === 2) {
+        const w2 = (gridW - gap) / 2;
+        drawSlotImageCover(ctx, state.slots[0], gridX, gridY, w2, gridH, "Ô 1 — HTTL Trung Tín");
+        drawSlotImageCover(ctx, state.slots[1], gridX + w2 + gap, gridY, w2, gridH, "Ô 2 — HTTL Trung Tín");
+      } else if (state.layout === 3) {
+        const w2 = (gridW - gap) / 2;
+        const h2 = (gridH - gap) / 2;
+        drawSlotImageCover(ctx, state.slots[0], gridX, gridY, w2, gridH, "Ô 1 — HTTL Trung Tín");
+        drawSlotImageCover(ctx, state.slots[1], gridX + w2 + gap, gridY, w2, h2, "Ô 2 — HTTL Trung Tín");
+        drawSlotImageCover(ctx, state.slots[2], gridX + w2 + gap, gridY + h2 + gap, w2, h2, "Ô 3 — HTTL Trung Tín");
+      } else {
+        const w2 = (gridW - gap) / 2;
+        const h2 = (gridH - gap) / 2;
+        drawSlotImageCover(ctx, state.slots[0], gridX, gridY, w2, h2, "Ô 1 — HTTL Trung Tín");
+        drawSlotImageCover(ctx, state.slots[1], gridX + w2 + gap, gridY, w2, h2, "Ô 2 — HTTL Trung Tín");
+        drawSlotImageCover(ctx, state.slots[2], gridX, gridY + h2 + gap, w2, h2, "Ô 3 — HTTL Trung Tín");
+        drawSlotImageCover(ctx, state.slots[3], gridX + w2 + gap, gridY + h2 + gap, w2, h2, "Ô 4 — HTTL Trung Tín");
+      }
 
-      rects.forEach((r, i) => {
-        const imgEl = document.getElementById(`cellImg-${i}`);
-        const domBox = document.getElementById(`cellBox-${i}`);
-        const st = slotData[i];
+      // 7. Chú thích dưới khung ảnh có vạch đỏ bên trái
+      const capY = gridY + gridH + 26;
+      const captionText = document.getElementById("input-caption").value.trim();
+      ctx.fillStyle = "#8b1e1e";
+      ctx.fillRect(innerX, capY - 4, 6, 62);
 
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(r.x, r.y, r.w, r.h);
-        ctx.clip();
+      ctx.fillStyle = "#292524";
+      ctx.font = "italic 22px 'Lora', Georgia, serif";
+      ctx.textAlign = "left";
+      wrapCanvasText(ctx, captionText, innerX + 20, capY + 18, innerW - 24, 30);
 
-        ctx.fillStyle = '#DFD7C5';
-        ctx.fillRect(r.x, r.y, r.w, r.h);
+      // 8. Hai cột: Thông Điệp Giáng Sinh & Lời Chúa Dẫn Lối
+      const colsY = 1365;
+      ctx.strokeStyle = "#a8a29e";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(innerX, colsY);
+      ctx.lineTo(innerX + innerW, colsY);
+      ctx.stroke();
 
-        if (st && st.hasPhoto && imgEl && imgEl.complete && imgEl.naturalWidth) {
-          const natW = imgEl.naturalWidth;
-          const natH = imgEl.naturalHeight;
-          const coverScale = Math.max(r.w / natW, r.h / natH);
-          const finalScale = coverScale * (st.scale || 1);
-          const drawW = natW * finalScale;
-          const drawH = natH * finalScale;
+      const colMid = W / 2;
+      ctx.beginPath();
+      ctx.moveTo(colMid, colsY + 18);
+      ctx.lineTo(colMid, 1525);
+      ctx.stroke();
 
-          const domW = (domBox && domBox.clientWidth) || r.w;
-          const domH = (domBox && domBox.clientHeight) || r.h;
-          const ratioX = r.w / domW;
-          const ratioY = r.h / domH;
+      // Cột trái
+      ctx.fillStyle = "#8b1e1e";
+      ctx.font = "800 18px 'Be Vietnam Pro', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("THÔNG ĐIỆP GIÁNG SINH", innerX, colsY + 34);
 
-          const panX = (st.panX || 0) * ratioX;
-          const panY = (st.panY || 0) * ratioY;
-          const drawX = r.x + (r.w - drawW) / 2 + panX;
-          const drawY = r.y + (r.h - drawH) / 2 + panY;
+      ctx.fillStyle = "#292524";
+      ctx.font = "400 20px 'Lora', Georgia, serif";
+      const msgText = document.getElementById("input-message").value.trim();
+      wrapCanvasText(ctx, msgText, innerX, colsY + 66, innerW / 2 - 28, 28);
 
-          ctx.filter = cssFilter;
-          ctx.drawImage(imgEl, drawX, drawY, drawW, drawH);
-          ctx.filter = 'none';
-        } else {
-          ctx.fillStyle = '#4D473C';
-          ctx.font = 'italic 26px Lora, Georgia, serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(
-            layoutCount === 1 ? 'Khung Ảnh Trang Nhất — Hội Thánh Tin Lành Trung Tín' : `Khung Ảnh ${i + 1}`,
-            r.x + r.w / 2,
-            r.y + r.h / 2 + 8
-          );
-        }
+      // Cột phải
+      ctx.fillStyle = "#8b1e1e";
+      ctx.font = "800 18px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("LỜI CHÚA DẪN LỐI", colMid + 24, colsY + 34);
 
-        ctx.restore();
+      ctx.fillStyle = "#292524";
+      ctx.font = "italic 20px 'Lora', Georgia, serif";
+      const scripText = document.getElementById("input-scripture").value.trim();
+      wrapCanvasText(ctx, scripText, colMid + 24, colsY + 66, innerW / 2 - 24, 28);
 
-        if (layoutCount > 1) {
-          ctx.strokeStyle = '#1C1B18';
-          ctx.lineWidth = 3;
-          ctx.strokeRect(r.x, r.y, r.w, r.h);
-        }
-      });
-
-      ctx.strokeStyle = '#1C1B18';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(stageX, stageY, stageW, stageH);
-
-      // Chú thích dưới khung ảnh có vạch dọc đỏ đô bên trái
-      const capText = (document.getElementById('fieldCaption')?.value || '').trim() ||
-        'Và Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta, đầy ân điển và lẽ thật. — Bình an Giáng Sinh cùng gia đình Hội Thánh Tin Lành Trung Tín!';
-      const capY = stageY + stageH + 24;
-      ctx.fillStyle = '#8B1E1E';
-      ctx.fillRect(leftX, capY, 6, 62);
-      ctx.fillStyle = '#1C1B18';
-      ctx.font = 'italic 23px Lora, Georgia, serif';
-      ctx.textAlign = 'left';
-      drawWrappedLines(ctx, capText, leftX + 20, capY + 22, contentW - 24, 30, 2);
-
-      // Chân trang 2 cột
-      const footLineY = 1326;
-      ctx.strokeStyle = '#B8B09E';
+      // 9. Footer Ký Tên
+      const footerY = 1552;
+      ctx.strokeStyle = "#1c1917";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(leftX, footLineY);
-      ctx.lineTo(rightX, footLineY);
+      ctx.moveTo(innerX, footerY);
+      ctx.lineTo(innerX + innerW, footerY);
       ctx.stroke();
 
-      const colGap = 36;
-      const colW = (contentW - colGap) / 2;
-      const leftColX = leftX;
-      const rightColX = leftX + colW + colGap;
+      ctx.fillStyle = "#1c1917";
+      ctx.font = "800 19px 'Be Vietnam Pro', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("KÝ TÊN:", innerX, footerY + 34);
 
-      // Vạch dọc phân cách 2 cột
-      ctx.beginPath();
-      ctx.moveTo(leftX + colW + colGap / 2, footLineY + 22);
-      ctx.lineTo(leftX + colW + colGap / 2, 1468);
-      ctx.stroke();
+      const sigText = document.getElementById("input-signature").value.trim() || "Gia đình Hội Thánh Trung Tín";
+      ctx.fillStyle = "#8b1e1e";
+      ctx.font = "italic 700 21px 'Lora', Georgia, serif";
+      ctx.fillText(sigText, innerX + 90, footerY + 34);
 
-      // Cột trái: THÔNG ĐIỆP GIÁNG SINH
-      ctx.fillStyle = '#8B1E1E';
-      ctx.font = 'bold 19px Inter, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('THÔNG ĐIỆP GIÁNG SINH', leftColX, footLineY + 38);
+      ctx.fillStyle = "#1c1917";
+      ctx.font = "700 18px 'Be Vietnam Pro', sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("✦ BÌNH AN TRONG CHÚA ✦", innerX + innerW, footerY + 34);
 
-      const msgText = (document.getElementById('fieldMessage')?.value || '').trim() ||
-        'Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta, đem ánh sáng cứu chuộc và niềm hy vọng bình an cho mọi tấm lòng.';
-      ctx.fillStyle = '#26241F';
-      ctx.font = '21px Lora, Georgia, serif';
-      drawWrappedLines(ctx, msgText, leftColX, footLineY + 70, colW - 12, 29, 4);
-
-      // Cột phải: LỜI CHÚA DẪN LỐI
-      ctx.fillStyle = '#8B1E1E';
-      ctx.font = 'bold 19px Inter, sans-serif';
-      ctx.fillText('LỜI CHÚA DẪN LỐI', rightColX, footLineY + 38);
-
-      const scrText = (document.getElementById('fieldScripture')?.value || '').trim() ||
-        'Giăng 1:14 — “Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta...”';
-      ctx.fillStyle = '#26241F';
-      ctx.font = 'italic 21px Lora, Georgia, serif';
-      drawWrappedLines(ctx, scrText, rightColX, footLineY + 70, colW - 12, 29, 4);
-
-      // Đường kẻ đậm chân trang & KÝ TÊN + BÌNH AN TRONG CHÚA
-      const signLineY = 1484;
-      ctx.strokeStyle = '#1C1B18';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(leftX, signLineY);
-      ctx.lineTo(rightX, signLineY);
-      ctx.stroke();
-
-      const sigText = (document.getElementById('fieldSignature')?.value || '').trim() || 'Gia đình Hội Thánh Trung Tín';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#1C1B18';
-      ctx.font = 'bold 23px Inter, sans-serif';
-      ctx.fillText('KÝ TÊN:', leftX, signLineY + 36);
-
-      const prefixW = ctx.measureText('KÝ TÊN: ').width;
-      ctx.fillStyle = '#8B1E1E';
-      ctx.font = 'italic bold 25px Lora, Georgia, serif';
-      ctx.fillText(sigText, leftX + prefixW, signLineY + 36);
-
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#1C1B18';
-      ctx.font = 'bold 22px Inter, sans-serif';
-      ctx.fillText('✦ BÌNH AN TRONG CHÚA ✦', rightX, signLineY + 36);
-
-      return canvas.toDataURL('image/png');
+      return canvas.toDataURL("image/png");
     }
 
     // =========================================================================
-    // TẠO MÃ QR & TÍCH HỢP GOOGLE APPS SCRIPT WEB APP URL
+    // XUẤT TỜ BÁO (PNG), LƯU KHO ADMIN, ĐẨY GOOGLE DRIVE & TẠO MÃ QR
     // =========================================================================
-    function renderQrIntoHolder(holder, urlText, size = 168) {
-      if (!holder) return;
-      holder.innerHTML = '';
+    async function exportAndGenerateQR() {
+      const btn = document.getElementById("btn-export-main");
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Đang tạo ấn phẩm &amp; mã QR...</span>`;
 
-      if (typeof window.QRCode === 'function') {
-        try {
-          new window.QRCode(holder, {
-            text: urlText,
-            width: size,
-            height: size,
-            colorDark: '#1C1B18',
-            colorLight: '#FFFFFF',
-            correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : 1
-          });
-          return;
-        } catch (_) {}
-      }
-
-      const fallbackCanvas = document.createElement('canvas');
-      fallbackCanvas.width = size;
-      fallbackCanvas.height = size;
-      const fctx = fallbackCanvas.getContext('2d');
-      fctx.fillStyle = '#FFFFFF';
-      fctx.fillRect(0, 0, size, size);
-      fctx.strokeStyle = '#1C1B18';
-      fctx.lineWidth = 4;
-      fctx.strokeRect(8, 8, size - 16, size - 16);
-
-      let hash = 2166136261;
-      for (let i = 0; i < urlText.length; i++) {
-        hash ^= urlText.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-      const cells = 21;
-      const cellSize = Math.floor((size - 32) / cells);
-      const offset = Math.floor((size - cellSize * cells) / 2);
-      fctx.fillStyle = '#1C1B18';
-      for (let r = 0; r < cells; r++) {
-        for (let c = 0; c < cells; c++) {
-          const bit = ((hash >>> ((r * cells + c) % 24)) ^ (r * 7 + c * 13)) & 1;
-          if (bit) {
-            fctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize - 1, cellSize - 1);
-          }
-        }
-      }
-      holder.appendChild(fallbackCanvas);
-    }
-
-    function buildQrTargetUrl(recordId, driveViewUrl) {
-      if (driveViewUrl && /^https?:\/\//i.test(driveViewUrl)) {
-        return driveViewUrl;
-      }
       try {
-        const base = window.location.href.split('#')[0];
-        return `${base}#img=${encodeURIComponent(recordId)}`;
-      } catch (_) {
-        return DRIVE_FOLDER_URL;
-      }
-    }
+        const dataUrl = renderNewspaperToCanvas();
+        const sigRaw = document.getElementById("input-signature").value.trim() || "khach-hang";
+        const slug = sigRaw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+        const filename = `bao-giang-sinh-trung-tin-${slug || "guest"}-${timestamp}.png`;
 
-    function getStoredAppsScriptUrl() {
-      try {
-        return (localStorage.getItem(APPS_SCRIPT_URL_KEY) || '').trim();
-      } catch (_) {
-        return '';
-      }
-    }
+        state.lastExportDataUrl = dataUrl;
+        state.lastExportFilename = filename;
 
-    function setStoredAppsScriptUrl(url) {
-      const clean = (url || '').trim();
-      try {
-        if (clean) {
-          localStorage.setItem(APPS_SCRIPT_URL_KEY, clean);
-        } else {
-          localStorage.removeItem(APPS_SCRIPT_URL_KEY);
-        }
-      } catch (_) {}
-      refreshAppsScriptStatusUI();
-    }
-
-    function refreshAppsScriptStatusUI() {
-      const url = getStoredAppsScriptUrl();
-      const statusText = document.getElementById('appsScriptStatusText');
-      const adminInput = document.getElementById('adminAppsScriptUrlInput');
-      const modalInput = document.getElementById('modalAppsScriptUrlInput');
-      const codePre = document.getElementById('appsScriptCodePreview');
-
-      if (adminInput && document.activeElement !== adminInput) {
-        adminInput.value = url;
-      }
-      if (modalInput && document.activeElement !== modalInput) {
-        modalInput.value = url;
-      }
-      if (codePre) {
-        codePre.textContent = APPS_SCRIPT_TEMPLATE;
-      }
-
-      if (statusText) {
-        if (url) {
-          statusText.innerHTML = 'Đã kết nối <strong>Google Apps Script Web App</strong>: Ảnh sẽ tự đẩy vào thư mục Drive và mã QR mở thẳng link ảnh công khai.';
-        } else {
-          statusText.innerHTML = 'Chưa cấu hình <strong>Google Apps Script Web App URL</strong>: HTML tĩnh trên GitHub Pages chưa thể tự đẩy file vào Drive và mã QR sẽ tạm dùng link trang hiện tại.';
-        }
-      }
-    }
-
-    function openAppsScriptConfigModal() {
-      refreshAppsScriptStatusUI();
-      document.getElementById('appsScriptConfigModal')?.classList.remove('hidden');
-    }
-
-    function closeAppsScriptConfigModal() {
-      document.getElementById('appsScriptConfigModal')?.classList.add('hidden');
-    }
-
-    function saveAppsScriptUrlFromModal() {
-      const val = (document.getElementById('modalAppsScriptUrlInput')?.value || '').trim();
-      setStoredAppsScriptUrl(val);
-      closeAppsScriptConfigModal();
-      showToast(val ? 'Đã lưu Google Apps Script Web App URL!' : 'Đã xóa Web App URL.', '☁️');
-    }
-
-    function saveAppsScriptUrlFromAdmin() {
-      const val = (document.getElementById('adminAppsScriptUrlInput')?.value || '').trim();
-      setStoredAppsScriptUrl(val);
-      showToast(val ? 'Đã cập nhật Web App URL trong Quản Trị!' : 'Đã xóa Web App URL.', '☁️');
-    }
-
-    function copyAppsScriptTemplateCode() {
-      const ta = document.createElement('textarea');
-      ta.value = APPS_SCRIPT_TEMPLATE;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (_) {}
-      document.body.removeChild(ta);
-      showToast('Đã sao chép mã Google Apps Script!', '📋');
-    }
-
-    async function uploadNewspaperToDriveViaScript(payload) {
-      const scriptUrl = getStoredAppsScriptUrl();
-      if (!scriptUrl || !/^https?:\/\//i.test(scriptUrl)) {
-        return null;
-      }
-      try {
-        const res = await fetch(scriptUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
+        // 1. Lưu vào kho Admin (IndexedDB)
+        await saveExportToDB({
+          filename,
+          signature: sigRaw,
+          createdAt: new Date().toLocaleString("vi-VN"),
+          dataUrl,
+          driveUrl: DRIVE_FOLDER_URL
         });
-        if (!res.ok) return null;
-        const json = await res.json();
-        if (json && json.ok && (json.viewUrl || json.downloadUrl)) {
-          return json;
-        }
-        return null;
-      } catch (_) {
-        return null;
-      }
-    }
 
-    async function exportNewspaperAndQr() {
-      const btn = document.getElementById('btnExportNewspaper');
-      if (btn) btn.disabled = true;
+        // 2. Hiển thị Modal kết quả ngay lập tức
+        document.getElementById("exported-preview-img").src = dataUrl;
+        document.getElementById("qr-modal").classList.remove("hidden");
 
-      try {
-        const pngDataUrl = renderNewspaperDataUrl();
-        const sigVal = (document.getElementById('fieldSignature')?.value || '').trim() || 'Gia đình Hội Thánh Trung Tín';
-        const safeSlug = sigVal
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .replace(/[^a-zA-Z0-9]+/g, '-')
-          .replace(/^-+|-+$/g, '') || 'HTTL-Trung-Tin';
-        const fileName = `Bao-Giang-Sinh-2026-${safeSlug}.png`;
-        const recordId = `press_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        // 3. Tự động đẩy ảnh thẳng lên Google Drive qua Google Apps Script
+        const gasUrl = getActiveGasUrl();
+        let qrTargetUrl = DRIVE_FOLDER_URL;
 
-        let driveResult = null;
-        if (getStoredAppsScriptUrl()) {
-          showToast('Đang lưu ảnh lên thư mục Google Drive...', '☁️');
-          driveResult = await uploadNewspaperToDriveViaScript({
-            imageBase64: pngDataUrl,
-            fileName: fileName,
-            mimeType: 'image/png',
-            signature: sigVal
-          });
-        }
+        if (gasUrl) {
+          document.getElementById("drive-upload-text").innerHTML = `<i class="fa-solid fa-spinner fa-spin text-amber-400 mr-1"></i> Đang tải ảnh lên Google Drive Hội Thánh...`;
+          renderQrCode(DRIVE_FOLDER_URL);
 
-        const publicViewUrl = driveResult?.viewUrl || driveResult?.downloadUrl || '';
-        latestPngUrl = pngDataUrl;
-        latestFileName = fileName;
-        latestShareUrl = buildQrTargetUrl(recordId, publicViewUrl);
+          // Nén bản JPEG chất lượng cao (~280KB) để gửi lên Google Drive siêu nhanh & không vượt giới hạn payload của Apps Script
+          const exportCanvas = document.getElementById("export-canvas");
+          const driveOptimizedDataUrl = exportCanvas.toDataURL("image/jpeg", 0.9);
+          const driveFilename = filename.replace(/\.png$/i, ".jpg");
 
-        const record = {
-          id: recordId,
-          signature: sigVal,
-          layoutCount: layoutCount,
-          fileName: fileName,
-          imageDataUrl: pngDataUrl,
-          driveViewUrl: publicViewUrl,
-          driveDownloadUrl: driveResult?.downloadUrl || '',
-          createdAt: Date.now()
-        };
-        await saveRecordToStorage(record);
+          try {
+            const resp = await fetch(gasUrl, {
+              method: "POST",
+              redirect: "follow",
+              headers: {
+                "Content-Type": "text/plain;charset=utf-8"
+              },
+              body: JSON.stringify({ image: driveOptimizedDataUrl, filename: driveFilename })
+            });
+            const rawText = await resp.text();
+            let result = null;
+            try {
+              result = JSON.parse(rawText);
+            } catch (parseErr) {
+              console.warn("Phản hồi từ GAS:", rawText);
+            }
 
-        const previewImg = document.getElementById('exportedPreviewImg');
-        const printImg = document.getElementById('printImg');
-        if (previewImg) previewImg.src = pngDataUrl;
-        if (printImg) printImg.src = pngDataUrl;
-
-        document.getElementById('quickExportBar')?.classList.remove('hidden');
-
-        const driveLinkBtn = document.getElementById('qrModalDriveLinkBtn');
-        const driveLinkLabel = document.getElementById('qrModalDriveLinkLabel');
-        if (driveLinkBtn) {
-          driveLinkBtn.href = publicViewUrl || DRIVE_FOLDER_URL;
-        }
-        if (driveLinkLabel) {
-          driveLinkLabel.textContent = publicViewUrl ? 'Xem / Tải Ảnh Trên Google Drive' : 'Mở Thư Mục Lưu Trữ Google Drive';
+            if (result && result.status === "success" && result.url) {
+              qrTargetUrl = result.url;
+              document.getElementById("drive-upload-text").innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-400 mr-1"></i> Đã đẩy lên Google Drive! Quét mã QR để xem & tải ảnh.`;
+              showToast("Đã đẩy ảnh lên Google Drive thành công!", "success");
+            } else if (result && result.status === "error") {
+              document.getElementById("drive-upload-text").innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i> Lỗi từ Script: ${result.message}`;
+              showToast("Lỗi từ Google Drive: " + result.message, "error");
+            } else {
+              document.getElementById("drive-upload-text").innerHTML = `<i class="fa-solid fa-check-circle text-emerald-400 mr-1"></i> Đã gửi ảnh lên Drive! Quét mã QR để mở thư mục.`;
+            }
+          } catch (e) {
+            console.warn("Fetch CORS fallback sang no-cors:", e);
+            // Dự phòng gửi qua chế độ no-cors nếu trình duyệt chặn đọc redirect của Google Apps Script
+            try {
+              await fetch(gasUrl, {
+                method: "POST",
+                mode: "no-cors",
+                headers: {
+                  "Content-Type": "text/plain;charset=utf-8"
+                },
+                body: JSON.stringify({ image: driveOptimizedDataUrl, filename: driveFilename })
+              });
+              document.getElementById("drive-upload-text").innerHTML = `<i class="fa-solid fa-check-circle text-emerald-400 mr-1"></i> Đã gửi ảnh lên Drive Hội Thánh! Quét QR để mở thư mục.`;
+              showToast("Đã gửi ảnh lên Google Drive Hội Thánh!", "success");
+            } catch (fallbackErr) {
+              document.getElementById("drive-upload-text").innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i> Lỗi mạng khi gửi Drive (vẫn đã lưu trong kho Admin).`;
+            }
+          }
+        } else {
+          document.getElementById("drive-upload-text").innerHTML = `<i class="fa-solid fa-circle-info text-amber-400 mr-1"></i> Chưa gắn link Script trong Admin (đang dùng link thư mục chung).`;
         }
 
-        const qrHolder = document.getElementById('qrCodeCanvasHolder');
-        renderQrIntoHolder(qrHolder, latestShareUrl, 168);
-
-        const capEl = document.getElementById('qrLinkCaption');
-        if (capEl) {
-          capEl.textContent = publicViewUrl
-            ? `QR trỏ tới ảnh Drive: ${latestShareUrl}`
-            : `QR tạm (chưa có Web App URL): ${latestShareUrl}`;
-        }
-
-        document.getElementById('qrExportModal')?.classList.remove('hidden');
-        showToast(publicViewUrl ? 'Đã lưu ảnh lên Drive & tạo mã QR!' : 'Đã lưu cục bộ & tạo mã QR!', '🎉');
-      } catch (_) {
-        showToast('Có lỗi khi xuất ảnh tờ báo.', '⚠️');
+        state.lastShareUrl = qrTargetUrl;
+        renderQrCode(qrTargetUrl);
+        showToast("Xuất tờ báo Giáng Sinh thành công!", "success");
       } finally {
-        if (btn) btn.disabled = false;
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
       }
     }
 
-    function closeQrExportModal() {
-      document.getElementById('qrExportModal')?.classList.add('hidden');
+    function renderQrCode(url) {
+      const container = document.getElementById("qrcode-container");
+      container.innerHTML = "";
+      new QRCode(container, {
+        text: url,
+        width: 196,
+        height: 196,
+        colorDark: "#1c1917",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
     }
 
-    function triggerDownloadUrl(dataUrl, fileName) {
-      if (!dataUrl) {
-        showToast('Chưa có ảnh để tải.', '⚠️');
-        return;
-      }
-      const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = fileName || 'Bao-Giang-Sinh-2026.png';
+    function closeQrModal() {
+      document.getElementById("qr-modal").classList.add("hidden");
+    }
+
+    function downloadCurrentExport() {
+      if (!state.lastExportDataUrl) return;
+      const a = document.createElement("a");
+      a.href = state.lastExportDataUrl;
+      a.download = state.lastExportFilename || "bao-giang-sinh-trung-tin.png";
       document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
+      a.remove();
+      showToast("Đang tải file tờ báo PNG về máy...", "success");
     }
 
-    function downloadLatestNewspaper() {
-      triggerDownloadUrl(latestPngUrl, latestFileName);
-    }
-
-    function printLatestNewspaper() {
-      if (!latestPngUrl) {
-        showToast('Hãy bấm "Xuất Tờ Báo" trước khi in.', '🖨️');
-        return;
-      }
-      const printImg = document.getElementById('printImg');
-      if (printImg) printImg.src = latestPngUrl;
-      window.print();
-    }
-
-    function copyLatestShareLink() {
-      const text = latestShareUrl || DRIVE_FOLDER_URL;
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (_) {}
-      document.body.removeChild(ta);
-      showToast('Đã sao chép liên kết!', '🔗');
+    function copyShareLink() {
+      const tempInput = document.createElement("input");
+      tempInput.value = state.lastShareUrl || DRIVE_FOLDER_URL;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      tempInput.remove();
+      showToast("Đã sao chép đường dẫn tải ảnh!", "success");
     }
 
     // =========================================================================
-    // XEM ẢNH KHI MỞ TỪ MÃ QR (#img=<id>)
+    // TRANG QUẢN TRỊ ADMIN & KHO LƯU TRỮ ẢNH CỦA KHÁCH
     // =========================================================================
-    async function checkQrHashViewer() {
-      const h = window.location.hash || '';
-      const match = h.match(/#img=([^&]+)/);
-      if (!match) return;
+    function openAdminModal(defaultTab = "archive") {
+      document.getElementById("admin-modal").classList.remove("hidden");
+      document.getElementById("gas-webhook-input").value = getActiveGasUrl();
+      switchAdminTab(defaultTab);
+    }
 
-      const targetId = decodeURIComponent(match[1]);
-      if (!archiveRecords.length) {
-        await loadArchiveFromStorage();
-      }
-      const found = archiveRecords.find(r => r.id === targetId) || archiveRecords[0];
+    function closeAdminModal() {
+      document.getElementById("admin-modal").classList.add("hidden");
+    }
 
-      document.getElementById('photoboothMainSection')?.classList.add('hidden');
-      document.getElementById('qrViewerSection')?.classList.remove('hidden');
+    function switchAdminTab(tab) {
+      const archiveTab = document.getElementById("admin-tab-archive");
+      const settingsTab = document.getElementById("admin-tab-settings");
+      const btnArchive = document.getElementById("tab-btn-archive");
+      const btnSettings = document.getElementById("tab-btn-settings");
 
-      const sigEl = document.getElementById('qrViewerSignature');
-      const imgEl = document.getElementById('qrViewerImg');
-      const missEl = document.getElementById('qrViewerMissingBox');
-      const dlBtn = document.getElementById('qrViewerDownloadBtn');
-
-      if (found && found.imageDataUrl) {
-        qrViewedImageUrl = found.imageDataUrl;
-        qrViewedFileName = found.fileName || 'Bao-Giang-Sinh-2026.png';
-        if (sigEl) sigEl.textContent = `Ký tên: ${found.signature || 'Gia đình Hội Thánh Trung Tín'}`;
-        if (imgEl) {
-          imgEl.src = found.imageDataUrl;
-          imgEl.classList.remove('hidden');
-        }
-        if (missEl) missEl.classList.add('hidden');
-        if (dlBtn) dlBtn.classList.remove('hidden');
+      if (tab === "archive") {
+        archiveTab.classList.remove("hidden");
+        settingsTab.classList.add("hidden");
+        btnArchive.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-[#8c1d1d] text-white";
+        btnSettings.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-[#2e2521] text-stone-300";
+        renderArchiveGrid();
       } else {
-        if (imgEl) imgEl.classList.add('hidden');
-        if (missEl) missEl.classList.remove('hidden');
-        if (dlBtn) dlBtn.classList.add('hidden');
+        archiveTab.classList.add("hidden");
+        settingsTab.classList.remove("hidden");
+        btnSettings.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-[#8c1d1d] text-white";
+        btnArchive.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-[#2e2521] text-stone-300";
       }
     }
 
-    function downloadQrViewedImage() {
-      triggerDownloadUrl(qrViewedImageUrl, qrViewedFileName);
-    }
+    async function renderArchiveGrid() {
+      const grid = document.getElementById("archive-grid");
+      const items = await getAllExportsFromDB();
+      document.getElementById("admin-count-label").textContent = items.length;
 
-    function returnToPhotoboothView() {
-      try {
-        history.replaceState(null, '', window.location.pathname + window.location.search);
-      } catch (_) {}
-      document.getElementById('qrViewerSection')?.classList.add('hidden');
-      document.getElementById('photoboothMainSection')?.classList.remove('hidden');
-      setTimeout(() => {
-        for (let i = 0; i < layoutCount; i++) renderSlotImage(i);
-      }, 50);
-    }
-
-    // =========================================================================
-    // NGĂN LƯU TRỮ CỤC BỘ & TRANG QUẢN TRỊ (ADMIN)
-    // =========================================================================
-    function openArchiveDrawer() {
-      renderArchiveItems();
-      document.getElementById('archiveDrawerModal')?.classList.remove('hidden');
-    }
-
-    function closeArchiveDrawer() {
-      document.getElementById('archiveDrawerModal')?.classList.add('hidden');
-    }
-
-    function renderArchiveItems() {
-      const grid = document.getElementById('archiveListGrid');
-      const empty = document.getElementById('archiveEmptyBox');
-      if (!grid || !empty) return;
-
-      if (!archiveRecords.length) {
-        empty.classList.remove('hidden');
-        grid.innerHTML = '';
-        return;
-      }
-
-      empty.classList.add('hidden');
-      grid.innerHTML = archiveRecords.map((rec) => {
-        const dt = new Date(rec.createdAt || Date.now()).toLocaleString('vi-VN');
-        const safeSig = (rec.signature || 'Gia đình Hội Thánh Trung Tín').replace(/</g, '&lt;');
-        return `
-          <div class="bg-[#26211B] border border-[#3E362C] rounded-xl p-3 flex flex-col justify-between gap-2.5">
-            <div>
-              <img src="${rec.imageDataUrl}" alt="${safeSig}" onclick="openLightboxPreview('${rec.id}')"
-                class="w-full aspect-[3/4] object-cover rounded-lg border border-[#494035] cursor-pointer mb-2" />
-              <p class="font-editorial font-bold text-xs text-[#F7F3E8] truncate">${safeSig}</p>
-              <p class="text-[10px] text-[#B8AF9B]">${rec.layoutCount || 1} khung • ${dt}</p>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" onclick="downloadRecordById('${rec.id}')"
-                class="py-1.5 px-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-semibold">
-                ⬇️ Tải PNG
-              </button>
-              <button type="button" onclick="deleteRecordFromStorage('${rec.id}')"
-                class="py-1.5 px-2 rounded-lg bg-[#352E26] hover:bg-red-900 text-red-200 text-[11px] font-semibold">
-                🗑️ Xóa
-              </button>
-            </div>
+      if (!items.length) {
+        grid.innerHTML = `
+          <div class="col-span-full py-12 text-center bg-[#181311] rounded-2xl border border-[#332823]">
+            <i class="fa-regular fa-newspaper text-4xl text-[#5c4b43] mb-2"></i>
+            <p class="text-sm font-semibold text-[#c7b9ae]">Chưa có tờ báo nào được lưu trữ</p>
+            <p class="text-xs text-[#8f7f73] mt-1">Khi khách bấm "Xuất Tờ Báo (PNG) &amp; Tạo Mã QR", ảnh sẽ tự động lưu tại đây.</p>
           </div>
         `;
-      }).join('');
-    }
-
-    function downloadRecordById(id) {
-      const rec = archiveRecords.find(r => r.id === id);
-      if (!rec) return;
-      triggerDownloadUrl(rec.imageDataUrl, rec.fileName || 'Bao-Giang-Sinh-2026.png');
-    }
-
-    function openLightboxPreview(id) {
-      const rec = archiveRecords.find(r => r.id === id);
-      if (!rec) return;
-      const img = document.getElementById('lightboxPreviewImg');
-      const title = document.getElementById('lightboxCaptionTitle');
-      if (img) img.src = rec.imageDataUrl;
-      if (title) title.textContent = rec.signature || 'Ấn Phẩm Báo Giáng Sinh';
-      document.getElementById('lightboxPreviewModal')?.classList.remove('hidden');
-    }
-
-    function closeLightboxPreview() {
-      document.getElementById('lightboxPreviewModal')?.classList.add('hidden');
-    }
-
-    function getStoredAdminPassword() {
-      try {
-        return localStorage.getItem(ADMIN_PASS_STORAGE_KEY) || DEFAULT_ADMIN_PASS;
-      } catch (_) {
-        return DEFAULT_ADMIN_PASS;
-      }
-    }
-
-    function openAdminPanel() {
-      document.getElementById('adminPanelModal')?.classList.remove('hidden');
-      if (isAdminAuthenticated) {
-        document.getElementById('adminLoginBox')?.classList.add('hidden');
-        document.getElementById('adminWorkspaceBox')?.classList.remove('hidden');
-        renderAdminRecords();
-      } else {
-        document.getElementById('adminLoginBox')?.classList.remove('hidden');
-        document.getElementById('adminWorkspaceBox')?.classList.add('hidden');
-        const err = document.getElementById('adminLoginError');
-        if (err) err.classList.add('hidden');
-      }
-    }
-
-    function closeAdminPanel() {
-      document.getElementById('adminPanelModal')?.classList.add('hidden');
-    }
-
-    function verifyAdminLogin() {
-      const input = document.getElementById('adminPasswordInput');
-      const err = document.getElementById('adminLoginError');
-      const typed = (input?.value || '').trim();
-      if (typed === getStoredAdminPassword()) {
-        isAdminAuthenticated = true;
-        if (input) input.value = '';
-        if (err) err.classList.add('hidden');
-        document.getElementById('adminLoginBox')?.classList.add('hidden');
-        document.getElementById('adminWorkspaceBox')?.classList.remove('hidden');
-        renderAdminRecords();
-        showToast('Đã đăng nhập trang Quản Trị.', '🛡️');
-      } else if (err) {
-        err.classList.remove('hidden');
-      }
-    }
-
-    function logoutAdminPanel() {
-      isAdminAuthenticated = false;
-      document.getElementById('adminLoginBox')?.classList.remove('hidden');
-      document.getElementById('adminWorkspaceBox')?.classList.add('hidden');
-    }
-
-    function toggleChangeAdminPassForm() {
-      document.getElementById('changeAdminPassBox')?.classList.toggle('hidden');
-    }
-
-    function saveNewAdminPassword() {
-      const inp = document.getElementById('newAdminPassInput');
-      const val = (inp?.value || '').trim();
-      if (val.length < 4) {
-        showToast('Mật khẩu mới cần ít nhất 4 ký tự.', '⚠️');
-        return;
-      }
-      try {
-        localStorage.setItem(ADMIN_PASS_STORAGE_KEY, val);
-      } catch (_) {}
-      if (inp) inp.value = '';
-      document.getElementById('changeAdminPassBox')?.classList.add('hidden');
-      showToast('Đã cập nhật mật khẩu Quản Trị!', '🔑');
-    }
-
-    function renderAdminRecords() {
-      const grid = document.getElementById('adminRecordsGrid');
-      const empty = document.getElementById('adminEmptyBox');
-      const zipCount = document.getElementById('adminZipCount');
-      if (!grid || !empty) return;
-
-      const kw = (document.getElementById('adminSearchInput')?.value || '').trim().toLowerCase();
-      const list = kw
-        ? archiveRecords.filter(r => (r.signature || '').toLowerCase().includes(kw))
-        : archiveRecords;
-
-      if (zipCount) zipCount.textContent = String(list.length);
-
-      if (!list.length) {
-        empty.classList.remove('hidden');
-        grid.innerHTML = '';
         return;
       }
 
-      empty.classList.add('hidden');
-      grid.innerHTML = list.map((rec) => {
-        const dt = new Date(rec.createdAt || Date.now()).toLocaleString('vi-VN');
-        const safeSig = (rec.signature || 'Gia đình Hội Thánh Trung Tín').replace(/</g, '&lt;');
-        return `
-          <div class="bg-[#26211B] border border-[#3E362C] rounded-xl p-3 flex flex-col justify-between gap-2.5">
-            <div>
-              <img src="${rec.imageDataUrl}" alt="${safeSig}" onclick="openLightboxPreview('${rec.id}')"
-                class="w-full aspect-[3/4] object-cover rounded-lg border border-[#494035] cursor-pointer mb-2" />
-              <p class="font-editorial font-bold text-xs text-[#F7F3E8] truncate">${safeSig}</p>
-              <p class="text-[10px] text-[#B8AF9B]">${rec.layoutCount || 1} khung • ${dt}</p>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" onclick="downloadRecordById('${rec.id}')"
-                class="py-1.5 px-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-semibold">
-                ⬇️ Tải
-              </button>
-              <button type="button" onclick="deleteRecordFromStorage('${rec.id}')"
-                class="py-1.5 px-2 rounded-lg bg-[#352E26] hover:bg-red-900 text-red-200 text-[11px] font-semibold">
-                🗑️ Xóa
-              </button>
-            </div>
+      grid.innerHTML = items.map((item) => `
+        <div class="bg-[#181311] border border-[#362b26] rounded-xl p-3 flex flex-col justify-between gap-2.5">
+          <div class="aspect-[3/4] bg-black rounded-lg overflow-hidden border border-[#2e2521]">
+            <img src="${item.dataUrl}" alt="${item.signature}" class="w-full h-full object-contain" />
           </div>
-        `;
-      }).join('');
+          <div>
+            <p class="text-xs font-bold text-amber-300 truncate">${item.signature}</p>
+            <p class="text-[11px] text-[#9e8f84]">${item.createdAt}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <a href="${item.dataUrl}" download="${item.filename}" class="py-2 px-2 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-bold text-center">
+              <i class="fa-solid fa-download mr-1"></i> Tải Về
+            </a>
+            <button type="button" onclick="deleteExportFromDB(${item.id})" class="py-2 px-2 rounded-lg bg-[#2e2521] hover:bg-red-950 text-red-300 text-xs font-semibold">
+              <i class="fa-solid fa-trash mr-1"></i> Xóa
+            </button>
+          </div>
+        </div>
+      `).join("");
     }
 
-    async function downloadAllRecordsAsZip() {
-      const kw = (document.getElementById('adminSearchInput')?.value || '').trim().toLowerCase();
-      const list = kw
-        ? archiveRecords.filter(r => (r.signature || '').toLowerCase().includes(kw))
-        : archiveRecords;
+    async function clearArchiveStorage() {
+      if (!db) return;
+      const tx = db.transaction("exports", "readwrite");
+      tx.objectStore("exports").clear();
+      tx.oncomplete = () => {
+        updateArchiveBadge();
+        renderArchiveGrid();
+        showToast("Đã dọn trống kho lưu trữ trên trình duyệt.", "info");
+      };
+    }
 
-      if (!list.length) {
-        showToast('Không có ảnh nào để nén ZIP.', '⚠️');
+    function saveGasSettings() {
+      const val = document.getElementById("gas-webhook-input").value.trim() || DEFAULT_GAS_WEBHOOK_URL;
+      localStorage.setItem(STORAGE_KEY_GAS, val);
+      document.getElementById("gas-webhook-input").value = val;
+      showToast("Đã lưu cấu hình kết nối Google Drive!", "success");
+    }
+
+    async function testGasConnection() {
+      const inputEl = document.getElementById("gas-webhook-input");
+      const url = inputEl.value.trim() || getActiveGasUrl();
+      const resultEl = document.getElementById("gas-test-result");
+      const btn = document.getElementById("btn-test-gas");
+
+      if (!url) {
+        showToast("Vui lòng dán đường dẫn Google Apps Script Web App URL trước!", "warning");
         return;
       }
 
-      if (typeof window.JSZip !== 'function') {
-        showToast('Thư viện nén ZIP chưa tải xong, đang tải từng ảnh...', '⚠️');
-        list.forEach((r, idx) => setTimeout(() => triggerDownloadUrl(r.imageDataUrl, r.fileName || `Bao-${idx + 1}.png`), idx * 250));
-        return;
-      }
+      inputEl.value = url;
+      localStorage.setItem(STORAGE_KEY_GAS, url);
+      resultEl.classList.remove("hidden");
+      resultEl.className = "text-xs text-amber-300 pt-1";
+      resultEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang gửi 1 ảnh thử nghiệm lên thư mục Google Drive của bạn...`;
+      btn.disabled = true;
 
       try {
-        const zip = new window.JSZip();
-        const folder = zip.folder('Bao-Giang-Sinh-HTTL-Trung-Tin-2026');
-        list.forEach((rec, idx) => {
-          const base64 = (rec.imageDataUrl || '').split(',')[1] || '';
-          if (base64) {
-            const fname = rec.fileName || `Bao-Giang-Sinh-${idx + 1}.png`;
-            folder.file(fname, base64, { base64: true });
-          }
+        // Tạo 1 ảnh PNG nhỏ 100x100 để test tải lên Drive
+        const testCanvas = document.createElement("canvas");
+        testCanvas.width = 200;
+        testCanvas.height = 100;
+        const tctx = testCanvas.getContext("2d");
+        tctx.fillStyle = "#8c1d1d";
+        tctx.fillRect(0, 0, 200, 100);
+        tctx.fillStyle = "#ffffff";
+        tctx.font = "bold 14px sans-serif";
+        tctx.fillText("TEST HTTL TRUNG TIN", 20, 55);
+        const testDataUrl = testCanvas.toDataURL("image/png");
+
+        const resp = await fetch(url, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            image: testDataUrl,
+            filename: "test-ket-noi-photobooth-" + Date.now() + ".png"
+          })
         });
-        const blob = await zip.generateAsync({ type: 'blob' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'Bao-Giang-Sinh-HTTL-Trung-Tin-2026.zip';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-        showToast(`Đã tải gói ZIP gồm ${list.length} tờ báo!`, '📦');
-      } catch (_) {
-        showToast('Có lỗi khi tạo tệp ZIP.', '⚠️');
+
+        const text = await resp.text();
+        const data = JSON.parse(text);
+
+        if (data && data.status === "success") {
+          resultEl.className = "text-xs text-emerald-400 font-semibold pt-1";
+          resultEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Kết nối thành công! Ảnh test đã vào Google Drive (<a href="${data.url}" target="_blank" class="underline text-amber-300">Xem ảnh vừa tải lên ↗</a>).`;
+          showToast("Kết nối Google Drive thành công mỹ mãn!", "success");
+        } else {
+          resultEl.className = "text-xs text-red-400 pt-1";
+          resultEl.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Google Apps Script báo lỗi: ${data ? data.message : text}`;
+        }
+      } catch (err) {
+        resultEl.className = "text-xs text-red-400 pt-1";
+        resultEl.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Lỗi kết nối (${err.message}). Hãy kiểm tra lại: 1) Đã chọn quyền truy cập "Bất kỳ ai (Anyone)" khi Deploy chưa? 2) Đã chọn "Phiên bản mới (New version)" chưa?`;
+      } finally {
+        btn.disabled = false;
       }
     }
 
     // =========================================================================
-    // KHỞI TẠO ỨNG DỤNG
+    // KHỞI CHẠY BAN ĐẦU
     // =========================================================================
-    document.addEventListener('DOMContentLoaded', async () => {
-      syncAllTextFields();
-      chooseLayoutCount(1);
-      applyFilterStyle('vintage');
-      setupSlotDragGestures();
-      refreshAppsScriptStatusUI();
-      await loadArchiveFromStorage();
-      await checkQrHashViewer();
-
-      window.addEventListener('resize', () => {
-        for (let i = 0; i < layoutCount; i++) {
-          renderSlotImage(i);
-        }
-        positionCameraOverlayOnActiveSlot();
-      });
-
-      window.addEventListener('hashchange', () => {
-        checkQrHashViewer();
-      });
+    window.addEventListener("DOMContentLoaded", async () => {
+      if (!localStorage.getItem(STORAGE_KEY_GAS)) {
+        localStorage.setItem(STORAGE_KEY_GAS, DEFAULT_GAS_WEBHOOK_URL);
+      }
+      await initDatabase();
+      setLayout(1);
+      setFilter("vintage");
+      syncTextsToPaper();
     });
   </script>
 </body>
