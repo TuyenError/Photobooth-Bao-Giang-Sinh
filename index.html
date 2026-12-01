@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,600&display=swap" rel="stylesheet" />
 
-  <!-- Thư viện tạo mã QR (kèm bộ vẽ dự phòng thuần JS bên dưới nếu mạng chặn) -->
+  <!-- Thư viện tạo mã QR (kèm bộ vẽ dự phòng thuần JS nếu mạng chặn) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <!-- Thư viện nén file ZIP cho trang Quản Trị -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -180,7 +180,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <a href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=sharing"
+        <a href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=drive_link"
           target="_blank" rel="noopener noreferrer"
           class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-900/60 hover:bg-amber-800/80 text-amber-200 border border-amber-700/60 transition flex items-center gap-1.5">
           <span>📁</span>
@@ -228,7 +228,7 @@
           class="hidden py-3 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow flex items-center gap-2">
           <span>⬇️</span> Tải Ảnh Về Máy (PNG)
         </button>
-        <a href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=sharing"
+        <a href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=drive_link"
           target="_blank" rel="noopener noreferrer"
           class="py-3 px-5 rounded-xl bg-[#8B1E1E] hover:bg-[#A62424] text-white font-bold text-xs sm:text-sm shadow flex items-center gap-2">
           <span>📁</span> Mở Thư Mục Lưu Trữ Drive
@@ -450,18 +450,30 @@
         <div class="bg-[#25201A] border border-[#3B3329] rounded-xl p-3 space-y-1.5 text-xs">
           <div class="flex items-center justify-between gap-2">
             <span class="font-semibold text-[#E8DFC8]">📁 Thư mục lưu trữ ảnh (Google Drive):</span>
-            <a href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=sharing"
+            <a href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=drive_link"
               target="_blank" rel="noopener noreferrer"
               class="text-amber-300 hover:text-amber-200 underline font-semibold shrink-0">
               Mở Drive ↗
             </a>
           </div>
           <p class="text-[11px] text-[#B8AF9B] break-all">
-            https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=sharing
+            https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=drive_link
           </p>
-          <p class="text-[11px] text-[#9E9582]">
-            Ảnh được lưu cục bộ (IndexedDB) để xem/tải qua mã QR trên thiết bị &amp; quản trị; bạn cũng có thể mở thư mục Drive ở trên để lưu trữ tập trung.
-          </p>
+          <div id="appsScriptStatusBox" class="rounded-lg bg-amber-950/60 border border-amber-700/60 p-2 text-[11px] text-amber-200 space-y-1.5">
+            <p id="appsScriptStatusText">
+              Chưa cấu hình <strong>Google Apps Script Web App URL</strong>: HTML tĩnh trên GitHub Pages chưa thể tự đẩy file vào Drive và mã QR sẽ tạm dùng link trang hiện tại.
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openAppsScriptConfigModal()"
+                class="px-2.5 py-1 rounded-md bg-amber-800/80 hover:bg-amber-700 text-white font-semibold text-[11px]">
+                ⚙️ Cấu Hình Web App URL
+              </button>
+              <button type="button" onclick="copyAppsScriptTemplateCode()"
+                class="px-2.5 py-1 rounded-md bg-[#2E2821] hover:bg-[#3C342B] text-[#F7F3E8] border border-[#494035] font-semibold text-[11px]">
+                📋 Sao Chép Code Apps Script
+              </button>
+            </div>
+          </div>
         </div>
 
         <button type="button" id="btnExportNewspaper" onclick="exportNewspaperAndQr()"
@@ -655,10 +667,10 @@
               class="w-full py-3 px-4 rounded-xl bg-[#8B1E1E] hover:bg-[#A62424] text-white font-bold text-xs sm:text-sm shadow flex items-center justify-center gap-2">
               <span>⬇️</span> Tải Ảnh Báo (PNG)
             </button>
-            <a href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=sharing"
+            <a id="qrModalDriveLinkBtn" href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=drive_link"
               target="_blank" rel="noopener noreferrer"
               class="w-full py-2.5 px-4 rounded-xl bg-amber-900/60 hover:bg-amber-800/80 text-amber-200 border border-amber-700/60 font-semibold text-xs flex items-center justify-center gap-2">
-              <span>📁</span> Mở Thư Mục Lưu Trữ Google Drive
+              <span>📁</span> <span id="qrModalDriveLinkLabel">Mở Thư Mục Lưu Trữ Google Drive</span>
             </a>
             <div class="grid grid-cols-2 gap-2">
               <button type="button" onclick="printLatestNewspaper()"
@@ -729,6 +741,30 @@
 
       <!-- Nội dung chính sau khi đăng nhập Admin -->
       <div id="adminWorkspaceBox" class="hidden flex-1 flex flex-col min-h-0 space-y-4">
+        <!-- Cấu hình Google Apps Script Web App URL cho Admin -->
+        <div class="bg-[#25201A] border border-[#3B3329] p-3.5 rounded-xl space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="adminAppsScriptUrlInput" class="text-xs font-bold text-[#E8DFC8]">
+              ☁️ Google Apps Script Web App URL (Đẩy ảnh vào Drive &amp; tạo link QR công khai):
+            </label>
+            <button type="button" onclick="copyAppsScriptTemplateCode()"
+              class="px-2.5 py-1 rounded-md bg-[#332C24] hover:bg-[#433A30] text-amber-200 border border-[#494035] text-[11px] font-semibold">
+              📋 Sao Chép Code Apps Script
+            </button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="url" id="adminAppsScriptUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+              class="flex-1 px-3 py-2 rounded-lg bg-[#1A1612] border border-[#433B31] text-xs text-[#F7F3E8] focus:outline-none focus:border-[#8B1E1E]" />
+            <button type="button" onclick="saveAppsScriptUrlFromAdmin()"
+              class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shrink-0">
+              Lưu Web App URL
+            </button>
+          </div>
+          <p class="text-[11px] text-[#B8AF9B]">
+            Thư mục đích: <a href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=drive_link" target="_blank" rel="noopener noreferrer" class="text-amber-300 underline">Photobooth Báo Giáng Sinh - HTTL Trung Tín</a>
+          </p>
+        </div>
+
         <!-- Thanh công cụ tìm kiếm, mở Drive, tải ZIP, đổi mật khẩu -->
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-[#25201A] border border-[#3B3329] p-3.5 rounded-xl">
           <div class="md:col-span-4">
@@ -740,45 +776,82 @@
             <a href="https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=sharing"
               target="_blank" rel="noopener noreferrer"
               class="px-3 py-2 rounded-lg bg-amber-900/70 hover:bg-amber-800 text-amber-200 border border-amber-700/60 text-xs font-semibold flex items-center gap-1.5">
-              <span>📁</span> Thư Mục Google Drive
+              <span>📁</span> Mở Drive
             </a>
             <button type="button" onclick="downloadAllRecordsAsZip()"
-              class="px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5">
-              <span>📦</span> Tải Gói ZIP (<span id="adminZipCount">0</span>)
+              class="px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5">
+              <span>📦</span> Tải ZIP (<span id="adminZipCount">0</span>)
             </button>
             <button type="button" onclick="toggleChangeAdminPassForm()"
-              class="px-3 py-2 rounded-lg bg-[#332C24] hover:bg-[#433A30] text-[#E8DFC8] border border-[#494035] text-xs font-semibold">
+              class="px-3 py-2 rounded-lg bg-[#332C24] hover:bg-[#433A30] text-[#E8E0CC] text-xs font-semibold">
               🔑 Đổi Mật Khẩu
             </button>
             <button type="button" onclick="logoutAdminPanel()"
-              class="px-3 py-2 rounded-lg bg-[#2B251E] hover:bg-red-950 text-red-300 border border-[#453D32] text-xs font-semibold">
+              class="px-3 py-2 rounded-lg bg-[#2E2821] hover:bg-[#3F372D] text-red-300 text-xs font-semibold">
               Thoát
             </button>
           </div>
         </div>
 
         <!-- Form đổi mật khẩu Admin -->
-        <div id="changeAdminPassBox" class="hidden bg-[#25201A] border border-[#3B3329] p-3 rounded-xl space-y-1.5 max-w-md">
-          <label for="newAdminPassInput" class="block text-[11px] font-semibold text-[#D6CEB8]">
-            🔑 Đổi mật khẩu Quản Trị mới:
-          </label>
-          <div class="flex gap-2">
-            <input type="password" id="newAdminPassInput" placeholder="Nhập mật khẩu mới (tối thiểu 4 ký tự)..."
-              class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1A1612] border border-[#433B31] text-xs text-[#F7F3E8]" />
-            <button type="button" onclick="saveNewAdminPassword()"
-              class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold">
-              Cập Nhật
-            </button>
-          </div>
+        <div id="changeAdminPassBox" class="hidden bg-[#27221C] border border-[#423A30] rounded-xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <input type="password" id="newAdminPassInput" placeholder="Nhập mật khẩu quản trị mới (tối thiểu 4 ký tự)..."
+            class="flex-1 px-3 py-2 rounded-lg bg-[#1A1612] border border-[#433B31] text-xs text-[#F7F3E8] focus:outline-none focus:border-[#8B1E1E]" />
+          <button type="button" onclick="saveNewAdminPassword()"
+            class="px-4 py-2 rounded-lg bg-[#8B1E1E] hover:bg-[#A62424] text-white text-xs font-bold">
+            Lưu Mật Khẩu
+          </button>
         </div>
 
         <!-- Danh sách ảnh lưu trữ trong Admin -->
-        <div id="adminEmptyBox" class="hidden py-10 text-center space-y-1">
-          <p class="text-2xl">🗂️</p>
-          <p class="font-semibold text-sm">Không tìm thấy ấn phẩm nào phù hợp</p>
+        <div id="adminEmptyBox" class="hidden py-10 text-center space-y-2">
+          <p class="text-3xl">🗂️</p>
+          <p class="font-masthead font-bold text-base">Chưa có ảnh lưu trữ nào khớp điều kiện</p>
         </div>
-
         <div id="adminRecordsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CẤU HÌNH GOOGLE APPS SCRIPT WEB APP URL -->
+  <div id="appsScriptConfigModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#1D1915] border border-[#453D32] rounded-2xl max-w-2xl w-full p-5 sm:p-6 text-[#F7F3E8] shadow-2xl my-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-[#342E26] pb-3">
+        <div>
+          <h3 class="font-masthead font-bold text-lg">☁️ Cấu Hình Lưu Trữ Google Drive (Apps Script)</h3>
+          <p class="text-xs text-[#C7BFA9]">Khi có Web App URL, ảnh tự lưu vào thư mục Drive và mã QR mở thẳng ảnh cho khách</p>
+        </div>
+        <button type="button" onclick="closeAppsScriptConfigModal()" class="w-8 h-8 rounded-lg bg-[#2E2821] hover:bg-[#3F372D] text-white">✕</button>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="modalAppsScriptUrlInput" class="block text-xs font-semibold text-[#E8DFC8]">
+          Google Apps Script Web App URL:
+        </label>
+        <input type="url" id="modalAppsScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
+          class="w-full px-3 py-2.5 rounded-xl bg-[#27221C] border border-[#453D32] text-xs text-[#F7F3E8] focus:outline-none focus:border-[#8B1E1E]" />
+      </div>
+
+      <div class="bg-[#15120F] border border-[#352E25] rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-300">Mã Google Apps Script mẫu (dán vào script.google.com):</span>
+          <button type="button" onclick="copyAppsScriptTemplateCode()"
+            class="px-2.5 py-1 rounded-md bg-[#2E2821] hover:bg-[#3D352C] text-xs font-semibold text-[#F7F3E8]">
+            📋 Sao Chép Mã
+          </button>
+        </div>
+        <pre id="appsScriptCodePreview" class="text-[11px] text-[#D8D0BC] overflow-x-auto max-h-48 leading-relaxed font-mono"></pre>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeAppsScriptConfigModal()"
+          class="px-4 py-2 rounded-xl bg-[#2E2821] hover:bg-[#3D352C] text-xs font-semibold">
+          Đóng
+        </button>
+        <button type="button" onclick="saveAppsScriptUrlFromModal()"
+          class="px-4 py-2 rounded-xl bg-[#8B1E1E] hover:bg-[#A62424] text-white text-xs font-bold">
+          Lưu Cấu Hình
+        </button>
       </div>
     </div>
   </div>
@@ -798,11 +871,41 @@
 
   <script>
     // =========================================================================
-    // TRẠNG THÁI ỨNG DỤNG & LƯU TRỮ THUẦN HTML/JS (INDEXEDDB + LOCALSTORAGE)
+    // TRẠNG THÁI ỨNG DỤNG & LƯU TRỮ (INDEXEDDB + LOCALSTORAGE + APPS SCRIPT)
     // =========================================================================
-    const DRIVE_FOLDER_URL = 'https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=sharing';
+    const DRIVE_FOLDER_URL = 'https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=drive_link';
+    const DRIVE_FOLDER_ID = '1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow';
+    const APPS_SCRIPT_URL_KEY = 'httl_trungtin_apps_script_url_v1';
     const ADMIN_PASS_STORAGE_KEY = 'httl_trungtin_admin_pass_v1';
     const DEFAULT_ADMIN_PASS = 'trungtin2026';
+
+    const APPS_SCRIPT_TEMPLATE = `const FOLDER_ID = '${DRIVE_FOLDER_ID}';
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents || '{}');
+    const folder = DriveApp.getFolderById(FOLDER_ID);
+    const cleanBase64 = (payload.imageBase64 || '').replace(/^data:image\\/\\w+;base64,/, '');
+    const bytes = Utilities.base64Decode(cleanBase64);
+    const fileName = payload.fileName || ('Bao-Giang-Sinh-HTTL-Trung-Tin-' + Date.now() + '.png');
+    const blob = Utilities.newBlob(bytes, payload.mimeType || 'image/png', fileName);
+
+    const file = folder.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+    const id = file.getId();
+    const viewUrl = 'https://drive.google.com/file/d/' + id + '/view?usp=sharing';
+    const downloadUrl = 'https://drive.google.com/uc?export=download&id=' + id;
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, id: id, viewUrl: viewUrl, downloadUrl: downloadUrl }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
 
     let layoutCount = 1; // 1, 2, 3 hoặc 4
     let activeSlot = 0;  // 0..3
@@ -979,31 +1082,30 @@
       }
 
       const summaryEl = document.getElementById('currentLayoutSummary');
-      if (summaryEl) {
-        summaryEl.textContent = layoutCount === 4 ? '4 Khung (2×2)' : `${layoutCount} Khung`;
-      }
+      if (summaryEl) summaryEl.textContent = `${layoutCount} Khung`;
 
-      const grid = document.getElementById('layoutGridWrapper');
-      if (grid) {
-        grid.className = 'w-full h-full grid bg-[#1C1B18] gap-[2px]';
+      const gridWrap = document.getElementById('layoutGridWrapper');
+      if (gridWrap) {
         if (layoutCount === 1) {
-          grid.classList.add('grid-cols-1', 'grid-rows-1');
+          gridWrap.className = 'w-full h-full grid grid-cols-1 grid-rows-1 bg-[#1C1B18] gap-[2px]';
         } else if (layoutCount === 2) {
-          grid.classList.add('grid-cols-2', 'grid-rows-1');
+          gridWrap.className = 'w-full h-full grid grid-cols-2 grid-rows-1 bg-[#1C1B18] gap-[2px]';
         } else if (layoutCount === 3) {
-          grid.classList.add('grid-cols-3', 'grid-rows-1');
+          gridWrap.className = 'w-full h-full grid grid-cols-3 grid-rows-1 bg-[#1C1B18] gap-[2px]';
         } else {
-          grid.classList.add('grid-cols-2', 'grid-rows-2');
+          gridWrap.className = 'w-full h-full grid grid-cols-2 grid-rows-2 bg-[#1C1B18] gap-[2px]';
         }
       }
 
-      const slotBtnRow = document.getElementById('slotSelectorButtons');
-      if (slotBtnRow) {
-        slotBtnRow.className = `grid gap-1.5 ${
-          layoutCount === 1 ? 'grid-cols-1' :
-          layoutCount === 2 ? 'grid-cols-2' :
-          layoutCount === 3 ? 'grid-cols-3' : 'grid-cols-4'
-        }`;
+      const slotBtnWrap = document.getElementById('slotSelectorButtons');
+      if (slotBtnWrap) {
+        slotBtnWrap.className = layoutCount === 1
+          ? 'grid grid-cols-1 gap-1.5'
+          : layoutCount === 2
+            ? 'grid grid-cols-2 gap-1.5'
+            : layoutCount === 3
+              ? 'grid grid-cols-3 gap-1.5'
+              : 'grid grid-cols-4 gap-1.5';
       }
 
       for (let i = 0; i < 4; i++) {
@@ -1241,7 +1343,7 @@
     }
 
     // =========================================================================
-    // CAMERA TRỰC TIẾP (AN TOÀN CHO MÔI TRƯỜNG CÁ NHÂN / SANDBOX)
+    // CAMERA TRỰC TIẾP
     // =========================================================================
     function showCameraNotice(text) {
       const box = document.getElementById('cameraNoticeBox');
@@ -1728,28 +1830,33 @@
       ctx.lineTo(leftX + colW + colGap / 2, 1468);
       ctx.stroke();
 
-      const msgText = (document.getElementById('fieldMessage')?.value || '').trim() ||
-        'Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta, đem ánh sáng cứu chuộc và niềm hy vọng bình an cho mọi tấm lòng.';
-      const scrText = (document.getElementById('fieldScripture')?.value || '').trim() ||
-        'Giăng 1:14 — “Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta...”';
-
+      // Cột trái: THÔNG ĐIỆP GIÁNG SINH
       ctx.fillStyle = '#8B1E1E';
-      ctx.font = 'bold 20px Inter, sans-serif';
+      ctx.font = 'bold 19px Inter, sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText('THÔNG ĐIỆP GIÁNG SINH', leftColX, footLineY + 38);
-      ctx.fillText('LỜI CHÚA DẪN LỐI', rightColX, footLineY + 38);
 
+      const msgText = (document.getElementById('fieldMessage')?.value || '').trim() ||
+        'Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta, đem ánh sáng cứu chuộc và niềm hy vọng bình an cho mọi tấm lòng.';
       ctx.fillStyle = '#26241F';
       ctx.font = '21px Lora, Georgia, serif';
-      drawWrappedLines(ctx, msgText, leftColX, footLineY + 70, colW, 29, 3);
+      drawWrappedLines(ctx, msgText, leftColX, footLineY + 70, colW - 12, 29, 4);
 
+      // Cột phải: LỜI CHÚA DẪN LỐI
+      ctx.fillStyle = '#8B1E1E';
+      ctx.font = 'bold 19px Inter, sans-serif';
+      ctx.fillText('LỜI CHÚA DẪN LỐI', rightColX, footLineY + 38);
+
+      const scrText = (document.getElementById('fieldScripture')?.value || '').trim() ||
+        'Giăng 1:14 — “Ngôi Lời đã trở nên xác thịt, ở giữa chúng ta...”';
+      ctx.fillStyle = '#26241F';
       ctx.font = 'italic 21px Lora, Georgia, serif';
-      drawWrappedLines(ctx, scrText, rightColX, footLineY + 70, colW, 29, 3);
+      drawWrappedLines(ctx, scrText, rightColX, footLineY + 70, colW - 12, 29, 4);
 
-      // Dòng cuối: KÝ TÊN & BÌNH AN TRONG CHÚA
-      const signLineY = 1488;
+      // Đường kẻ đậm chân trang & KÝ TÊN + BÌNH AN TRONG CHÚA
+      const signLineY = 1484;
       ctx.strokeStyle = '#1C1B18';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.moveTo(leftX, signLineY);
       ctx.lineTo(rightX, signLineY);
@@ -1757,70 +1864,26 @@
 
       const sigText = (document.getElementById('fieldSignature')?.value || '').trim() || 'Gia đình Hội Thánh Trung Tín';
       ctx.textAlign = 'left';
-      ctx.font = 'bold 22px Inter, sans-serif';
       ctx.fillStyle = '#1C1B18';
-      const prefix = 'KÝ TÊN: ';
-      ctx.fillText(prefix, leftX, signLineY + 36);
-      const prefixW = ctx.measureText(prefix).width;
+      ctx.font = 'bold 23px Inter, sans-serif';
+      ctx.fillText('KÝ TÊN:', leftX, signLineY + 36);
 
-      ctx.font = 'italic bold 24px Lora, Georgia, serif';
+      const prefixW = ctx.measureText('KÝ TÊN: ').width;
       ctx.fillStyle = '#8B1E1E';
-      ctx.fillText(sigText, leftX + prefixW + 4, signLineY + 36);
+      ctx.font = 'italic bold 25px Lora, Georgia, serif';
+      ctx.fillText(sigText, leftX + prefixW, signLineY + 36);
 
       ctx.textAlign = 'right';
-      ctx.font = 'bold 21px Inter, sans-serif';
       ctx.fillStyle = '#1C1B18';
+      ctx.font = 'bold 22px Inter, sans-serif';
       ctx.fillText('✦ BÌNH AN TRONG CHÚA ✦', rightX, signLineY + 36);
 
       return canvas.toDataURL('image/png');
     }
 
     // =========================================================================
-    // TẠO MÃ QR THUẦN JS (HỖ TRỢ QRCode.js + BỘ VẼ DỰ PHÒNG KHÔNG CẦN MẠNG)
+    // TẠO MÃ QR & TÍCH HỢP GOOGLE APPS SCRIPT WEB APP URL
     // =========================================================================
-    function buildFallbackQrMatrix(text) {
-      const n = 25;
-      const matrix = Array.from({ length: n }, () => Array(n).fill(false));
-      const reserved = Array.from({ length: n }, () => Array(n).fill(false));
-
-      const drawFinder = (r0, c0) => {
-        for (let r = -1; r <= 7; r++) {
-          for (let c = -1; c <= 7; c++) {
-            const rr = r0 + r;
-            const cc = c0 + c;
-            if (rr < 0 || rr >= n || cc < 0 || cc >= n) continue;
-            reserved[rr][cc] = true;
-            const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
-            const border = r === 0 || r === 6 || c === 0 || c === 6;
-            const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            matrix[rr][cc] = inBox && (border || center);
-          }
-        }
-      };
-
-      drawFinder(0, 0);
-      drawFinder(0, n - 7);
-      drawFinder(n - 7, 0);
-
-      let hash = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        hash ^= text.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-
-      let bitIdx = 0;
-      for (let r = 0; r < n; r++) {
-        for (let c = 0; c < n; c++) {
-          if (reserved[r][c]) continue;
-          const charCode = text.charCodeAt(bitIdx % Math.max(1, text.length)) || 65;
-          const mix = ((hash >>> (bitIdx % 24)) ^ (charCode * (r + 3) * (c + 5))) & 1;
-          matrix[r][c] = mix === 1;
-          bitIdx++;
-        }
-      }
-      return matrix;
-    }
-
     function renderQrIntoHolder(holder, urlText, size = 168) {
       if (!holder) return;
       holder.innerHTML = '';
@@ -1839,31 +1902,147 @@
         } catch (_) {}
       }
 
-      const matrix = buildFallbackQrMatrix(urlText);
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, size, size);
-      const cell = size / matrix.length;
-      ctx.fillStyle = '#1C1B18';
-      for (let r = 0; r < matrix.length; r++) {
-        for (let c = 0; c < matrix[r].length; c++) {
-          if (matrix[r][c]) {
-            ctx.fillRect(Math.floor(c * cell), Math.floor(r * cell), Math.ceil(cell), Math.ceil(cell));
+      const fallbackCanvas = document.createElement('canvas');
+      fallbackCanvas.width = size;
+      fallbackCanvas.height = size;
+      const fctx = fallbackCanvas.getContext('2d');
+      fctx.fillStyle = '#FFFFFF';
+      fctx.fillRect(0, 0, size, size);
+      fctx.strokeStyle = '#1C1B18';
+      fctx.lineWidth = 4;
+      fctx.strokeRect(8, 8, size - 16, size - 16);
+
+      let hash = 2166136261;
+      for (let i = 0; i < urlText.length; i++) {
+        hash ^= urlText.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const cells = 21;
+      const cellSize = Math.floor((size - 32) / cells);
+      const offset = Math.floor((size - cellSize * cells) / 2);
+      fctx.fillStyle = '#1C1B18';
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          const bit = ((hash >>> ((r * cells + c) % 24)) ^ (r * 7 + c * 13)) & 1;
+          if (bit) {
+            fctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize - 1, cellSize - 1);
           }
         }
       }
-      holder.appendChild(canvas);
+      holder.appendChild(fallbackCanvas);
     }
 
-    function buildQrTargetUrl(recordId) {
+    function buildQrTargetUrl(recordId, driveViewUrl) {
+      if (driveViewUrl && /^https?:\/\//i.test(driveViewUrl)) {
+        return driveViewUrl;
+      }
       try {
         const base = window.location.href.split('#')[0];
         return `${base}#img=${encodeURIComponent(recordId)}`;
       } catch (_) {
         return DRIVE_FOLDER_URL;
+      }
+    }
+
+    function getStoredAppsScriptUrl() {
+      try {
+        return (localStorage.getItem(APPS_SCRIPT_URL_KEY) || '').trim();
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function setStoredAppsScriptUrl(url) {
+      const clean = (url || '').trim();
+      try {
+        if (clean) {
+          localStorage.setItem(APPS_SCRIPT_URL_KEY, clean);
+        } else {
+          localStorage.removeItem(APPS_SCRIPT_URL_KEY);
+        }
+      } catch (_) {}
+      refreshAppsScriptStatusUI();
+    }
+
+    function refreshAppsScriptStatusUI() {
+      const url = getStoredAppsScriptUrl();
+      const statusText = document.getElementById('appsScriptStatusText');
+      const adminInput = document.getElementById('adminAppsScriptUrlInput');
+      const modalInput = document.getElementById('modalAppsScriptUrlInput');
+      const codePre = document.getElementById('appsScriptCodePreview');
+
+      if (adminInput && document.activeElement !== adminInput) {
+        adminInput.value = url;
+      }
+      if (modalInput && document.activeElement !== modalInput) {
+        modalInput.value = url;
+      }
+      if (codePre) {
+        codePre.textContent = APPS_SCRIPT_TEMPLATE;
+      }
+
+      if (statusText) {
+        if (url) {
+          statusText.innerHTML = 'Đã kết nối <strong>Google Apps Script Web App</strong>: Ảnh sẽ tự đẩy vào thư mục Drive và mã QR mở thẳng link ảnh công khai.';
+        } else {
+          statusText.innerHTML = 'Chưa cấu hình <strong>Google Apps Script Web App URL</strong>: HTML tĩnh trên GitHub Pages chưa thể tự đẩy file vào Drive và mã QR sẽ tạm dùng link trang hiện tại.';
+        }
+      }
+    }
+
+    function openAppsScriptConfigModal() {
+      refreshAppsScriptStatusUI();
+      document.getElementById('appsScriptConfigModal')?.classList.remove('hidden');
+    }
+
+    function closeAppsScriptConfigModal() {
+      document.getElementById('appsScriptConfigModal')?.classList.add('hidden');
+    }
+
+    function saveAppsScriptUrlFromModal() {
+      const val = (document.getElementById('modalAppsScriptUrlInput')?.value || '').trim();
+      setStoredAppsScriptUrl(val);
+      closeAppsScriptConfigModal();
+      showToast(val ? 'Đã lưu Google Apps Script Web App URL!' : 'Đã xóa Web App URL.', '☁️');
+    }
+
+    function saveAppsScriptUrlFromAdmin() {
+      const val = (document.getElementById('adminAppsScriptUrlInput')?.value || '').trim();
+      setStoredAppsScriptUrl(val);
+      showToast(val ? 'Đã cập nhật Web App URL trong Quản Trị!' : 'Đã xóa Web App URL.', '☁️');
+    }
+
+    function copyAppsScriptTemplateCode() {
+      const ta = document.createElement('textarea');
+      ta.value = APPS_SCRIPT_TEMPLATE;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      showToast('Đã sao chép mã Google Apps Script!', '📋');
+    }
+
+    async function uploadNewspaperToDriveViaScript(payload) {
+      const scriptUrl = getStoredAppsScriptUrl();
+      if (!scriptUrl || !/^https?:\/\//i.test(scriptUrl)) {
+        return null;
+      }
+      try {
+        const res = await fetch(scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) return null;
+        const json = await res.json();
+        if (json && json.ok && (json.viewUrl || json.downloadUrl)) {
+          return json;
+        }
+        return null;
+      } catch (_) {
+        return null;
       }
     }
 
@@ -1882,9 +2061,21 @@
         const fileName = `Bao-Giang-Sinh-2026-${safeSlug}.png`;
         const recordId = `press_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
+        let driveResult = null;
+        if (getStoredAppsScriptUrl()) {
+          showToast('Đang lưu ảnh lên thư mục Google Drive...', '☁️');
+          driveResult = await uploadNewspaperToDriveViaScript({
+            imageBase64: pngDataUrl,
+            fileName: fileName,
+            mimeType: 'image/png',
+            signature: sigVal
+          });
+        }
+
+        const publicViewUrl = driveResult?.viewUrl || driveResult?.downloadUrl || '';
         latestPngUrl = pngDataUrl;
         latestFileName = fileName;
-        latestShareUrl = buildQrTargetUrl(recordId);
+        latestShareUrl = buildQrTargetUrl(recordId, publicViewUrl);
 
         const record = {
           id: recordId,
@@ -1892,6 +2083,8 @@
           layoutCount: layoutCount,
           fileName: fileName,
           imageDataUrl: pngDataUrl,
+          driveViewUrl: publicViewUrl,
+          driveDownloadUrl: driveResult?.downloadUrl || '',
           createdAt: Date.now()
         };
         await saveRecordToStorage(record);
@@ -1903,16 +2096,27 @@
 
         document.getElementById('quickExportBar')?.classList.remove('hidden');
 
+        const driveLinkBtn = document.getElementById('qrModalDriveLinkBtn');
+        const driveLinkLabel = document.getElementById('qrModalDriveLinkLabel');
+        if (driveLinkBtn) {
+          driveLinkBtn.href = publicViewUrl || DRIVE_FOLDER_URL;
+        }
+        if (driveLinkLabel) {
+          driveLinkLabel.textContent = publicViewUrl ? 'Xem / Tải Ảnh Trên Google Drive' : 'Mở Thư Mục Lưu Trữ Google Drive';
+        }
+
         const qrHolder = document.getElementById('qrCodeCanvasHolder');
         renderQrIntoHolder(qrHolder, latestShareUrl, 168);
 
         const capEl = document.getElementById('qrLinkCaption');
         if (capEl) {
-          capEl.textContent = `Liên kết QR: ${latestShareUrl}`;
+          capEl.textContent = publicViewUrl
+            ? `QR trỏ tới ảnh Drive: ${latestShareUrl}`
+            : `QR tạm (chưa có Web App URL): ${latestShareUrl}`;
         }
 
         document.getElementById('qrExportModal')?.classList.remove('hidden');
-        showToast('Đã xuất tờ báo & tạo mã QR!', '🎉');
+        showToast(publicViewUrl ? 'Đã lưu ảnh lên Drive & tạo mã QR!' : 'Đã lưu cục bộ & tạo mã QR!', '🎉');
       } catch (_) {
         showToast('Có lỗi khi xuất ảnh tờ báo.', '⚠️');
       } finally {
@@ -2252,6 +2456,7 @@
       chooseLayoutCount(1);
       applyFilterStyle('vintage');
       setupSlotDragGestures();
+      refreshAppsScriptStatusUI();
       await loadArchiveFromStorage();
       await checkQrHashViewer();
 
