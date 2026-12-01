@@ -742,7 +742,7 @@
     var folderId = "1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow";
     var folder = DriveApp.getFolderById(folderId);
     var base64Data = data.image.indexOf(",") > -1 ? data.image.split(",")[1] : data.image;
-    var blob = Utilities.newBlob(Utilities.base64Decode(base64Data), "image/png", data.filename || ("bao-giang-sinh-" + Date.now() + ".png"));
+    var blob = Utilities.newBlob(Utilities.base64Decode(base64Data), "image/png", data.filename || ("Photobooth-HTTL Trung Tín-" + Date.now() + ".png"));
     var file = folder.createFile(blob);
     try {
       file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -1752,7 +1752,7 @@ function doGet(e) {
         const sigRaw = document.getElementById("input-signature").value.trim() || "khach-hang";
         const slug = sigRaw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
         const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-        const filename = `bao-giang-sinh-trung-tin-${slug || "guest"}-${timestamp}.png`;
+        const filename = `Photobooth-HTTL Trung Tín-${slug || "guest"}-${timestamp}.png`;
 
         state.lastExportDataUrl = dataUrl;
         state.lastExportFilename = filename;
@@ -1865,7 +1865,7 @@ function doGet(e) {
       if (!state.lastExportDataUrl) return;
       const a = document.createElement("a");
       a.href = state.lastExportDataUrl;
-      a.download = state.lastExportFilename || "bao-giang-sinh-trung-tin.png";
+      a.download = state.lastExportFilename || "Photobooth-HTTL Trung Tín.png";
       document.body.appendChild(a);
       a.click();
       a.remove();
