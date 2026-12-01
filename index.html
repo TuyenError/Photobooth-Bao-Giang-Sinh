@@ -432,9 +432,15 @@
 
         <div class="flex items-center justify-between text-[11px] text-[#9e8f84] px-1">
           <span><i class="fa-solid fa-cloud-arrow-up text-emerald-400 mr-1"></i> Tự động lưu kho Admin &amp; đồng bộ Google Drive</span>
-          <button type="button" onclick="clearAllPhotos()" class="text-red-400 hover:text-red-300 underline">
-            Xóa hết ảnh
-          </button>
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="startNextGuestSession()" class="px-2.5 py-1 rounded-lg bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 font-bold flex items-center gap-1 transition">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>Chụp Tiếp</span>
+            </button>
+            <button type="button" onclick="clearAllPhotos()" class="text-red-400 hover:text-red-300 underline">
+              Xóa hết ảnh
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -605,6 +611,15 @@
               <span>Sao Chép Link</span>
             </button>
           </div>
+
+          <button
+            type="button"
+            onclick="startNextGuestSession()"
+            class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-md transition"
+          >
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Chụp Tiếp Cho Người Mới</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1490,6 +1505,22 @@ function doGet(e) {
       selectSlot(0);
       renderReviewStrip();
       showToast("Đã xóa toàn bộ ảnh trên các khung.", "info");
+    }
+
+    async function startNextGuestSession() {
+      if (state.isCountingDown) {
+        state.isCountingDown = false;
+      }
+      closeQrModal();
+      for (let i = 0; i < 4; i++) {
+        state.slots[i] = { img: null, zoom: 1, offsetX: 0, offsetY: 0 };
+      }
+      state.activeSlot = 0;
+      updateSlotButtonsUI();
+      renderReviewStrip();
+      renderPaperPhotoGrid();
+      await startCamera();
+      showToast("Đã sẵn sàng chụp tiếp cho người mới trên Ô 1!", "success");
     }
 
     // =========================================================================
