@@ -2284,9 +2284,9 @@ function doGet(e) {
       ctx.stroke();
 
       const gridX = innerLeft;
-      const gridY = 578;
+      const gridY = 572;
       const gridW = innerW;
-      const gridH = 710;
+      const gridH = 855;
       const gap = 5;
 
       if (state.layout === 1) {
@@ -2315,17 +2315,17 @@ function doGet(e) {
       ctx.lineWidth = 4;
       ctx.strokeRect(gridX, gridY, gridW, gridH);
 
-      const capY = gridY + gridH + 26;
+      const capY = gridY + gridH + 22;
       const captionVal = document.getElementById("input-caption").value.trim();
       ctx.fillStyle = "#8c1d1d";
-      ctx.fillRect(innerLeft, capY, 7, 62);
+      ctx.fillRect(innerLeft, capY, 7, 66);
 
       ctx.fillStyle = "#292524";
-      ctx.font = "italic 27px 'Playfair Display', Georgia, serif";
+      ctx.font = "italic 29px 'Playfair Display', Georgia, serif";
       ctx.textAlign = "left";
-      wrapCanvasText(ctx, captionVal, innerLeft + 24, capY + 26, innerW - 28, 35, 2);
+      wrapCanvasText(ctx, captionVal, innerLeft + 24, capY + 26, innerW - 28, 37, 2);
 
-      const colsTop = 1418;
+      const colsTop = capY + 86;
       ctx.strokeStyle = "#a8a29e";
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -2334,28 +2334,29 @@ function doGet(e) {
       ctx.stroke();
 
       const midX = W / 2;
+      const dividerBottomY = Math.min(1865, colsTop + 265);
       ctx.beginPath();
-      ctx.moveTo(midX, colsTop + 22);
-      ctx.lineTo(midX, 1840);
+      ctx.moveTo(midX, colsTop + 20);
+      ctx.lineTo(midX, dividerBottomY);
       ctx.stroke();
 
       ctx.fillStyle = "#8c1d1d";
-      ctx.font = "800 22px 'Be Vietnam Pro', sans-serif";
-      ctx.fillText("THÔNG ĐIỆP GIÁNG SINH", innerLeft, colsTop + 52);
+      ctx.font = "800 25px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("THÔNG ĐIỆP GIÁNG SINH", innerLeft, colsTop + 54);
 
       ctx.fillStyle = "#292524";
-      ctx.font = "400 25px 'Playfair Display', Georgia, serif";
+      ctx.font = "400 29px 'Playfair Display', Georgia, serif";
       const msgVal = document.getElementById("input-message").value.trim();
-      wrapCanvasText(ctx, msgVal, innerLeft, colsTop + 92, midX - innerLeft - 36, 35, 5);
+      wrapCanvasText(ctx, msgVal, innerLeft, colsTop + 98, midX - innerLeft - 36, 40, 5);
 
       ctx.fillStyle = "#8c1d1d";
-      ctx.font = "800 22px 'Be Vietnam Pro', sans-serif";
-      ctx.fillText("LỜI CHÚA DẪN LỐI", midX + 34, colsTop + 52);
+      ctx.font = "800 25px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("LỜI CHÚA DẪN LỐI", midX + 34, colsTop + 54);
 
       ctx.fillStyle = "#292524";
-      ctx.font = "italic 25px 'Playfair Display', Georgia, serif";
+      ctx.font = "italic 29px 'Playfair Display', Georgia, serif";
       const scripVal = document.getElementById("input-scripture").value.trim();
-      wrapCanvasText(ctx, scripVal, midX + 34, colsTop + 92, innerRight - (midX + 34), 35, 5);
+      wrapCanvasText(ctx, scripVal, midX + 34, colsTop + 98, innerRight - (midX + 34), 40, 5);
 
       const footerY = 1882;
       ctx.strokeStyle = "#1c1917";
@@ -2366,19 +2367,19 @@ function doGet(e) {
       ctx.stroke();
 
       ctx.fillStyle = "#1c1917";
-      ctx.font = "800 23px 'Be Vietnam Pro', sans-serif";
+      ctx.font = "800 25px 'Be Vietnam Pro', sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText("KÝ TÊN:", innerLeft, footerY + 52);
+      ctx.fillText("KÝ TÊN:", innerLeft, footerY + 54);
 
       ctx.fillStyle = "#8c1d1d";
-      ctx.font = "italic 700 27px 'Playfair Display', Georgia, serif";
+      ctx.font = "italic 700 30px 'Playfair Display', Georgia, serif";
       const sigVal = document.getElementById("input-signature").value.trim() || "Gia đình Hội Thánh Trung Tín";
-      ctx.fillText(sigVal, innerLeft + 112, footerY + 52);
+      ctx.fillText(sigVal, innerLeft + 124, footerY + 54);
 
       ctx.fillStyle = "#1c1917";
-      ctx.font = "700 22px 'Be Vietnam Pro', sans-serif";
+      ctx.font = "700 25px 'Be Vietnam Pro', sans-serif";
       ctx.textAlign = "right";
-      ctx.fillText("✦ BÌNH AN TRONG CHÚA ✦", innerRight, footerY + 52);
+      ctx.fillText("✦ BÌNH AN TRONG CHÚA ✦", innerRight, footerY + 54);
 
       return canvas.toDataURL("image/png");
     }
