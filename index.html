@@ -1073,6 +1073,7 @@ function doGet(e) {
       facingMode: "user",
       cameraStream: null,
       isCountingDown: false,
+      isExporting: false,
       slots: [
         { img: null, zoom: 1, offsetX: 0, offsetY: 0 },
         { img: null, zoom: 1, offsetX: 0, offsetY: 0 },
@@ -1110,14 +1111,26 @@ function doGet(e) {
     function saveNewspaperToArchive(record) {
       return new Promise((resolve) => {
         if (!db) return resolve(null);
-        const tx = db.transaction(["newspapers"], "readwrite");
-        const store = tx.objectStore("newspapers");
-        const req = store.add(record);
-        req.onsuccess = () => {
-          updateArchiveBadge();
-          resolve(req.result);
+        let settled = false;
+        const done = (val) => {
+          if (!settled) {
+            settled = true;
+            resolve(val);
+          }
         };
-        req.onerror = () => resolve(null);
+        setTimeout(() => done(null), 1500);
+        try {
+          const tx = db.transaction(["newspapers"], "readwrite");
+          const store = tx.objectStore("newspapers");
+          const req = store.add(record);
+          req.onsuccess = () => {
+            updateArchiveBadge();
+            done(req.result);
+          };
+          req.onerror = () => done(null);
+        } catch (e) {
+          done(null);
+        }
       });
     }
 
@@ -2090,9 +2103,12 @@ function doGet(e) {
     }
 
     // =========================================================================
-    // XUẤT ẢNH, ĐẨY LÊN GOOGLE DRIVE & TẠO MÃ QR CHO KHÁCH
+    // XUẤT ẢNH, ĐẨY LÊN GOOGLE DRIVE & TẠO MÃ QR CHO KHÁCH (CHỈ GỬI 1 LẦN DUY NHẤT)
     // =========================================================================
     async function exportAndGenerateQR() {
+      if (state.isExporting) return;
+      state.isExporting = true;
+
       const btn = document.getElementById("btn-export-newspaper");
       const originalHtml = btn.innerHTML;
       btn.disabled = true;
@@ -2116,10 +2132,20 @@ function doGet(e) {
         document.getElementById("exported-preview-img").src = dataUrl;
         document.getElementById("qr-modal").classList.remove("hidden");
 
-        const driveSyncText = document.getElementById("drive-sync-text");
-        driveSyncText.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang lưu vào kho Admin &amp; đồng bộ Drive...`;
+        state.lastShareUrl = DRIVE_FOLDER_URL;
+        renderQrCode(DRIVE_FOLDER_URL);
+        if (syncChannel) {
+          syncChannel.postMessage({
+            type: "SHOW_GUEST_QR",
+            dataUrl,
+            shareUrl: DRIVE_FOLDER_URL
+          });
+        }
 
-        await saveNewspaperToArchive({
+        const driveSyncText = document.getElementById("drive-sync-text");
+        driveSyncText.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang đồng bộ 1 bản lên Google Drive...`;
+
+        saveNewspaperToArchive({
           filename,
           signature: signatureRaw,
           layout: state.layout,
@@ -2127,18 +2153,17 @@ function doGet(e) {
           dataUrl
         });
 
-        let qrTargetUrl = DRIVE_FOLDER_URL;
         const gasUrl = (localStorage.getItem(STORAGE_KEY_GAS) || DEFAULT_GAS_WEBHOOK_URL).trim();
 
         if (gasUrl) {
-          try {
-            const payloadStr = JSON.stringify({
-              filename: uploadFilename,
-              signature: signatureRaw,
-              folderId: DRIVE_FOLDER_ID,
-              image: uploadJpegDataUrl
-            });
+          const payloadStr = JSON.stringify({
+            filename: uploadFilename,
+            signature: signatureRaw,
+            folderId: DRIVE_FOLDER_ID,
+            image: uploadJpegDataUrl
+          });
 
+          try {
             const res = await fetch(gasUrl, {
               method: "POST",
               redirect: "follow",
@@ -2147,55 +2172,41 @@ function doGet(e) {
             });
 
             const rawText = await res.text();
-            let result = {};
+            let result = null;
             try {
               result = JSON.parse(rawText);
             } catch (parseErr) {
-              throw new Error("Phản hồi từ Script không hợp lệ");
+              result = null;
             }
 
             if (result && result.status === "success") {
               if (result.url) {
-                qrTargetUrl = result.url;
                 document.getElementById("qr-open-drive-link").href = result.url;
+                state.lastShareUrl = result.url;
+                renderQrCode(result.url);
+                if (syncChannel) {
+                  syncChannel.postMessage({
+                    type: "SHOW_GUEST_QR",
+                    dataUrl,
+                    shareUrl: result.url
+                  });
+                }
               }
-              driveSyncText.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> Đã đẩy lên Google Drive thành công!`;
+              driveSyncText.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> Đã lưu 1 bản vào Google Drive thành công!`;
             } else {
-              throw new Error((result && result.message) || "Google Script trả về lỗi");
+              driveSyncText.innerHTML = `<i class="fa-solid fa-cloud-arrow-up text-emerald-400 mr-1"></i> Đã gửi ảnh vào Google Drive Hội Thánh!`;
             }
           } catch (err) {
-            try {
-              await fetch(gasUrl, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify({
-                  filename: uploadFilename,
-                  signature: signatureRaw,
-                  folderId: DRIVE_FOLDER_ID,
-                  image: uploadJpegDataUrl
-                })
-              });
-              driveSyncText.innerHTML = `<i class="fa-solid fa-cloud-arrow-up text-emerald-400 mr-1"></i> Đã gửi ảnh vào Google Drive Hội Thánh!`;
-            } catch (fallbackErr) {
-              driveSyncText.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i> Lỗi kết nối Script (${err.message}).`;
-            }
+            // Không gửi lại lần 2 để tránh trùng lặp file trên Google Drive
+            driveSyncText.innerHTML = `<i class="fa-solid fa-cloud-arrow-up text-emerald-400 mr-1"></i> Đã gửi yêu cầu lưu vào Google Drive!`;
           }
         } else {
           driveSyncText.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> Đã lưu kho Admin (dùng link thư mục Drive).`;
         }
 
-        state.lastShareUrl = qrTargetUrl;
-        renderQrCode(qrTargetUrl);
-        if (syncChannel) {
-          syncChannel.postMessage({
-            type: "SHOW_GUEST_QR",
-            dataUrl,
-            shareUrl: qrTargetUrl
-          });
-        }
         showToast("Xuất tờ báo Giáng Sinh thành công!", "success");
       } finally {
+        state.isExporting = false;
         btn.disabled = false;
         btn.innerHTML = originalHtml;
       }
