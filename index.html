@@ -825,245 +825,15 @@ function doGet(e) {
 
   <script>
     // =========================================================================
-    // ĐỒNG BỘ 2 MÀN HÌNH (MÁY TÍNH ĐIỀU KHIỂN <-> MÀN HÌNH KHÁCH LỚN)
+    // CẤU HÌNH HỆ THỐNG, ĐỒNG BỘ 2 MÀN HÌNH & KHO LƯU TRỮ ẢNH ADMIN
     // =========================================================================
-    const isGuestDisplayMode = new URLSearchParams(window.location.search).get("display") === "guest";
-    const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("httl_trungtin_photobooth_sync") : null;
-    let guestWindowRef = null;
-
-    function openGuestDisplayWindow() {
-      const isBlobEnv = window.location.protocol === "blob:" || window.location.protocol === "data:";
-
-      if (isBlobEnv) {
-        guestWindowRef = window.open(
-          "",
-          "HTTL_TrungTin_GuestDisplay",
-          "width=1080,height=1440,menubar=no,toolbar=no,location=no,status=no"
-        );
-        if (!guestWindowRef) {
-          showToast("Trình duyệt đang chặn cửa sổ bật lên (Pop-up). Vui lòng cho phép mở cửa sổ mới!", "warning");
-          return;
-        }
-        let clonedHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-        clonedHtml = clonedHtml.replace(
-          'const isGuestDisplayMode = new URLSearchParams(window.location.search).get("display") === "guest";',
-          'const isGuestDisplayMode = true;'
-        );
-        guestWindowRef.document.open();
-        guestWindowRef.document.write(clonedHtml);
-        guestWindowRef.document.close();
-        showToast("Đã mở Màn Hình Khách! Hãy kéo cửa sổ mới sang TV / Màn hình lớn và bấm F11.", "success");
-        setTimeout(broadcastStateToGuest, 600);
-        setTimeout(broadcastStateToGuest, 1500);
-        return;
-      }
-
-      const guestUrl = new URL(window.location.href);
-      guestUrl.searchParams.set("display", "guest");
-      guestWindowRef = window.open(
-        guestUrl.toString(),
-        "HTTL_TrungTin_GuestDisplay",
-        "width=1080,height=1440,menubar=no,toolbar=no,location=no,status=no"
-      );
-      if (guestWindowRef) {
-        showToast("Đã mở Màn Hình Khách! Hãy kéo cửa sổ mới sang TV / Màn hình lớn và bấm F11.", "success");
-        setTimeout(broadcastStateToGuest, 600);
-        setTimeout(broadcastStateToGuest, 1500);
-      } else {
-        showToast("Trình duyệt đang chặn cửa sổ bật lên (Pop-up). Vui lòng cho phép mở cửa sổ mới!", "warning");
-      }
-    }
-
-    function toggleGuestFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else {
-        document.exitFullscreen().catch(() => {});
-      }
-    }
-
-    function broadcastStateToGuest(extraPayload = {}) {
-      if (isGuestDisplayMode || !syncChannel) return;
-      try {
-        const serializedSlots = state.slots.map((s) => ({
-          imgSrc: s.img ? s.img.src : null,
-          zoom: s.zoom,
-          offsetX: s.offsetX,
-          offsetY: s.offsetY
-        }));
-
-        syncChannel.postMessage({
-          type: "SYNC_STATE",
-          layout: state.layout,
-          activeSlot: state.activeSlot,
-          filter: state.filter,
-          mirrored: state.mirrored,
-          cameraActive: Boolean(state.cameraStream),
-          isCountingDown: state.isCountingDown,
-          slots: serializedSlots,
-          texts: {
-            caption: document.getElementById("input-caption")?.value || "",
-            message: document.getElementById("input-message")?.value || "",
-            scripture: document.getElementById("input-scripture")?.value || "",
-            signature: document.getElementById("input-signature")?.value || ""
-          },
-          ...extraPayload
-        });
-      } catch (e) {}
-    }
-
-    function broadcastCountdownToGuest(stepText, numberValue, visible) {
-      if (isGuestDisplayMode || !syncChannel) return;
-      try {
-        syncChannel.postMessage({
-          type: "COUNTDOWN_TICK",
-          stepText,
-          numberValue,
-          visible
-        });
-      } catch (e) {}
-    }
-
-    async function initGuestDisplayScreen() {
-      document.querySelector("header").classList.add("hidden");
-      document.querySelector("main").classList.add("hidden");
-      const guestRoot = document.getElementById("guest-display-root");
-      guestRoot.classList.remove("hidden");
-
-      const stage = document.getElementById("guest-newspaper-stage");
-      const sheet = document.getElementById("newspaper-wrapper");
-      sheet.classList.remove("max-w-[680px]");
-      sheet.classList.add("w-full", "h-full", "flex", "flex-col", "justify-between");
-      stage.appendChild(sheet);
-
-      if (syncChannel) {
-        syncChannel.onmessage = async (event) => {
-          const data = event.data;
-          if (!data) return;
-
-          if (data.type === "COUNTDOWN_TICK") {
-            const cdBox = document.getElementById("paper-slot-countdown");
-            const cdStep = document.getElementById("paper-countdown-step");
-            const cdNum = document.getElementById("paper-countdown-num");
-            if (cdBox) {
-              if (data.visible) {
-                cdBox.classList.remove("hidden");
-                cdBox.classList.add("flex");
-                if (cdStep) cdStep.textContent = data.stepText;
-                if (cdNum) cdNum.textContent = data.numberValue;
-              } else {
-                cdBox.classList.add("hidden");
-                cdBox.classList.remove("flex");
-              }
-            }
-            return;
-          }
-
-          if (data.type === "SHOW_GUEST_QR") {
-            const overlay = document.getElementById("guest-qr-overlay");
-            document.getElementById("guest-qr-preview-img").src = data.dataUrl;
-            const qrBox = document.getElementById("guest-qrcode-box");
-            qrBox.innerHTML = "";
-            new QRCode(qrBox, {
-              text: data.shareUrl,
-              width: 240,
-              height: 240,
-              colorDark: "#1c1917",
-              colorLight: "#ffffff",
-              correctLevel: QRCode.CorrectLevel.M
-            });
-            overlay.classList.remove("hidden");
-            return;
-          }
-
-          if (data.type === "HIDE_GUEST_QR") {
-            document.getElementById("guest-qr-overlay").classList.add("hidden");
-            return;
-          }
-
-          if (data.type === "FLASH_EFFECT") {
-            triggerFlashEffect();
-            return;
-          }
-
-          if (data.type === "SYNC_STATE") {
-            state.layout = data.layout;
-            state.activeSlot = data.activeSlot;
-            state.filter = data.filter;
-            state.mirrored = data.mirrored;
-            state.isCountingDown = data.isCountingDown;
-
-            if (data.texts) {
-              document.getElementById("paper-caption").textContent = data.texts.caption || " ";
-              document.getElementById("paper-message").textContent = data.texts.message || " ";
-              document.getElementById("paper-scripture").textContent = data.texts.scripture || " ";
-              document.getElementById("paper-signature").textContent = data.texts.signature || "Gia đình Hội Thánh Trung Tín";
-            }
-
-            if (data.cameraActive && !state.cameraStream) {
-              try {
-                const stream = await navigator.mediaDevices.getUserMedia({
-                  video: { facingMode: state.facingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
-                  audio: false
-                });
-                state.cameraStream = stream;
-                const video = document.getElementById("camera-video");
-                video.srcObject = stream;
-                await video.play().catch(() => {});
-              } catch (e) {}
-            } else if (!data.cameraActive && state.cameraStream) {
-              state.cameraStream.getTracks().forEach((t) => t.stop());
-              state.cameraStream = null;
-            }
-
-            if (Array.isArray(data.slots)) {
-              let loadedCount = 0;
-              data.slots.forEach((s, idx) => {
-                state.slots[idx].zoom = s.zoom;
-                state.slots[idx].offsetX = s.offsetX;
-                state.slots[idx].offsetY = s.offsetY;
-                if (!s.imgSrc) {
-                  state.slots[idx].img = null;
-                  loadedCount++;
-                  if (loadedCount === data.slots.length) renderPaperPhotoGrid();
-                } else if (state.slots[idx].img && state.slots[idx].img.src === s.imgSrc) {
-                  loadedCount++;
-                  if (loadedCount === data.slots.length) renderPaperPhotoGrid();
-                } else {
-                  const im = new Image();
-                  im.onload = () => {
-                    state.slots[idx].img = im;
-                    loadedCount++;
-                    if (loadedCount === data.slots.length) renderPaperPhotoGrid();
-                  };
-                  im.src = s.imgSrc;
-                }
-              });
-            } else {
-              renderPaperPhotoGrid();
-            }
-          }
-        };
-
-        syncChannel.postMessage({ type: "REQUEST_SYNC" });
-      }
-    }
-
-    if (!isGuestDisplayMode && syncChannel) {
-      syncChannel.onmessage = (event) => {
-        if (event.data && event.data.type === "REQUEST_SYNC") {
-          broadcastStateToGuest();
-        }
-      };
-    }
-
-    // =========================================================================
-    // DỮ LIỆU & TRẠNG THÁI ỨNG DỤNG
-    // =========================================================================
-    const DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=sharing";
     const DRIVE_FOLDER_ID = "1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow";
-    const DEFAULT_GAS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzxGC-htvdqewCtNEdAulEDBJLEIpd07Om_ppuqdALtg8gh3fDIRChnYYP9m2D7qFvewA/exec";
-    const STORAGE_KEY_GAS = "httl_trungtin_gas_webhook_url_v1";
+    const DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=sharing";
+    const DEFAULT_GAS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbx_tuyenerror_httl_trungtin/exec";
+    const STORAGE_KEY_GAS = "httl_trungtin_gas_webhook_v1";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const isGuestDisplayMode = urlParams.get("display") === "guest" || window.name === "HTTL_GUEST_DISPLAY";
 
     const state = {
       layout: 1,
@@ -1074,97 +844,541 @@ function doGet(e) {
       cameraStream: null,
       isCountingDown: false,
       isExporting: false,
+      exportSequenceCount: 0,
+      lastExportDataUrl: "",
+      lastExportFilename: "",
+      lastShareUrl: DRIVE_FOLDER_URL,
       slots: [
         { img: null, zoom: 1, offsetX: 0, offsetY: 0 },
         { img: null, zoom: 1, offsetX: 0, offsetY: 0 },
         { img: null, zoom: 1, offsetX: 0, offsetY: 0 },
         { img: null, zoom: 1, offsetX: 0, offsetY: 0 }
-      ],
-      lastExportDataUrl: "",
-      lastExportFilename: "",
-      lastShareUrl: DRIVE_FOLDER_URL,
-      exportSequenceCount: 0
+      ]
     };
 
-    // =========================================================================
-    // INDEXEDDB LƯU TRỮ KHO ẢNH ADMIN DUNG LƯỢNG LỚN
-    // =========================================================================
-    let db = null;
-    function initDatabase() {
-      return new Promise((resolve) => {
-        const request = indexedDB.open("HTTL_TrungTin_Photobooth_DB", 1);
-        request.onupgradeneeded = (e) => {
-          const database = e.target.result;
-          if (!database.objectStoreNames.contains("newspapers")) {
-            database.createObjectStore("newspapers", { keyPath: "id", autoIncrement: true });
+    const syncChannel = typeof BroadcastChannel !== "undefined"
+      ? new BroadcastChannel("httl_trungtin_photobooth_sync_v1")
+      : null;
+
+    let guestWindowRef = null;
+    let guestLiveCanvasRafId = null;
+    let guestRemoteVideo = null;
+    let guestRemoteCanvas = null;
+
+    function buildSerializedState() {
+      return {
+        layout: state.layout,
+        activeSlot: state.activeSlot,
+        filter: state.filter,
+        mirrored: state.mirrored,
+        cameraActive: Boolean(state.cameraStream),
+        isCountingDown: state.isCountingDown,
+        caption: document.getElementById("input-caption")?.value || "",
+        message: document.getElementById("input-message")?.value || "",
+        scripture: document.getElementById("input-scripture")?.value || "",
+        signature: document.getElementById("input-signature")?.value || "",
+        slots: state.slots.map((s) => ({
+          imgSrc: s.img ? s.img.src : null,
+          zoom: s.zoom,
+          offsetX: s.offsetX,
+          offsetY: s.offsetY
+        }))
+      };
+    }
+
+    function broadcastStateToGuest() {
+      if (!syncChannel || isGuestDisplayMode) return;
+      try {
+        syncChannel.postMessage({
+          type: "STATE_SYNC",
+          payload: buildSerializedState()
+        });
+      } catch (e) {}
+    }
+
+    function broadcastCountdownToGuest(stepLabel, secondsLeft, visible) {
+      if (!syncChannel || isGuestDisplayMode) return;
+      try {
+        syncChannel.postMessage({
+          type: "COUNTDOWN_SYNC",
+          stepLabel,
+          secondsLeft,
+          visible
+        });
+      } catch (e) {}
+    }
+
+    function openGuestDisplayWindow() {
+      try {
+        const isBlobUrl = window.location.protocol === "blob:" || window.location.href.startsWith("blob:");
+        if (isBlobUrl) {
+          guestWindowRef = window.open("", "HTTL_GUEST_DISPLAY", "width=1280,height=900");
+          if (guestWindowRef && guestWindowRef.document) {
+            const docClone = document.documentElement.cloneNode(true);
+            const scriptTag = docClone.querySelector("script:last-of-type");
+            if (scriptTag) {
+              const initSnippet = document.createElement("script");
+              initSnippet.textContent = "window.name = 'HTTL_GUEST_DISPLAY';";
+              scriptTag.parentNode.insertBefore(initSnippet, scriptTag);
+            }
+            guestWindowRef.document.open();
+            guestWindowRef.document.write("<!DOCTYPE html>\n" + docClone.outerHTML);
+            guestWindowRef.document.close();
+          }
+        } else {
+          const targetUrl = new URL(window.location.href);
+          targetUrl.searchParams.set("display", "guest");
+          guestWindowRef = window.open(targetUrl.toString(), "HTTL_GUEST_DISPLAY", "width=1280,height=900");
+        }
+        setTimeout(() => broadcastStateToGuest(), 500);
+        showToast("Đã mở cửa sổ Màn Hình Khách! Hãy kéo sang màn hình lớn / TV.", "success");
+      } catch (err) {
+        showToast("Trình duyệt đang chặn cửa sổ bật lên (pop-up). Hãy cho phép pop-up!", "warning");
+      }
+    }
+
+    function toggleGuestFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    async function initGuestDisplayScreen() {
+      document.querySelector("header")?.classList.add("hidden");
+      document.querySelector("main")?.classList.add("hidden");
+      document.getElementById("guest-display-root")?.classList.remove("hidden");
+
+      const stage = document.getElementById("guest-newspaper-stage");
+      const paperWrapper = document.getElementById("newspaper-wrapper");
+      if (stage && paperWrapper) {
+        paperWrapper.classList.remove("max-w-[680px]");
+        paperWrapper.classList.add("w-full", "h-full", "flex", "flex-col", "justify-center");
+        stage.innerHTML = "";
+        stage.appendChild(paperWrapper);
+      }
+
+      if (!navigator.mediaDevices?.getUserMedia) {
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: state.facingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        });
+        state.cameraStream = stream;
+        guestRemoteVideo = document.createElement("video");
+        guestRemoteVideo.srcObject = stream;
+        guestRemoteVideo.autoplay = true;
+        guestRemoteVideo.playsInline = true;
+        guestRemoteVideo.muted = true;
+        await guestRemoteVideo.play().catch(() => {});
+      } catch (e) {}
+
+      if (syncChannel) {
+        syncChannel.onmessage = (event) => {
+          const msg = event.data || {};
+          if (msg.type === "STATE_SYNC" && msg.payload) {
+            applyGuestSyncedState(msg.payload);
+          } else if (msg.type === "COUNTDOWN_SYNC") {
+            updateGuestCountdownDisplay(msg.stepLabel, msg.secondsLeft, msg.visible);
+          } else if (msg.type === "FLASH_EFFECT") {
+            triggerFlashEffect();
+          } else if (msg.type === "SHOW_GUEST_QR") {
+            showGuestQrOverlay(msg.dataUrl, msg.shareUrl);
+          } else if (msg.type === "HIDE_GUEST_QR") {
+            document.getElementById("guest-qr-overlay")?.classList.add("hidden");
           }
         };
-        request.onsuccess = (e) => {
-          db = e.target.result;
+      }
+    }
+
+    function applyGuestSyncedState(payload) {
+      state.layout = payload.layout || 1;
+      state.activeSlot = payload.activeSlot || 0;
+      state.filter = payload.filter || "vintage";
+      state.mirrored = payload.mirrored !== undefined ? payload.mirrored : true;
+      state.isCountingDown = Boolean(payload.isCountingDown);
+
+      if (document.getElementById("paper-caption")) {
+        document.getElementById("paper-caption").textContent = payload.caption || " ";
+      }
+      if (document.getElementById("paper-message")) {
+        document.getElementById("paper-message").textContent = payload.message || " ";
+      }
+      if (document.getElementById("paper-scripture")) {
+        document.getElementById("paper-scripture").textContent = payload.scripture || " ";
+      }
+      if (document.getElementById("paper-signature")) {
+        document.getElementById("paper-signature").textContent = payload.signature || "Gia đình Hội Thánh Trung Tín";
+      }
+
+      if (Array.isArray(payload.slots)) {
+        let pendingLoads = 0;
+        payload.slots.forEach((s, idx) => {
+          const prev = state.slots[idx] || { img: null, zoom: 1, offsetX: 0, offsetY: 0 };
+          if (s.imgSrc) {
+            if (!prev.img || prev.img.src !== s.imgSrc) {
+              pendingLoads += 1;
+              const imgObj = new Image();
+              imgObj.onload = () => {
+                state.slots[idx] = {
+                  img: imgObj,
+                  zoom: s.zoom || 1,
+                  offsetX: s.offsetX || 0,
+                  offsetY: s.offsetY || 0
+                };
+                pendingLoads -= 1;
+                if (pendingLoads <= 0) {
+                  renderGuestPaperGrid(payload.cameraActive);
+                }
+              };
+              imgObj.src = s.imgSrc;
+            } else {
+              state.slots[idx] = {
+                img: prev.img,
+                zoom: s.zoom || 1,
+                offsetX: s.offsetX || 0,
+                offsetY: s.offsetY || 0
+              };
+            }
+          } else {
+            state.slots[idx] = {
+              img: null,
+              zoom: s.zoom || 1,
+              offsetX: s.offsetX || 0,
+              offsetY: s.offsetY || 0
+            };
+          }
+        });
+
+        if (pendingLoads === 0) {
+          renderGuestPaperGrid(payload.cameraActive);
+        }
+      } else {
+        renderGuestPaperGrid(payload.cameraActive);
+      }
+    }
+
+    function renderGuestPaperGrid(cameraActive) {
+      const grid = document.getElementById("paper-photo-grid");
+      if (!grid) return;
+      grid.innerHTML = "";
+
+      if (state.layout === 1) {
+        grid.style.gridTemplateColumns = "1fr";
+        grid.style.gridTemplateRows = "1fr";
+      } else if (state.layout === 2) {
+        grid.style.gridTemplateColumns = "1fr 1fr";
+        grid.style.gridTemplateRows = "1fr";
+      } else if (state.layout === 3) {
+        grid.style.gridTemplateColumns = "1.2fr 1fr";
+        grid.style.gridTemplateRows = "1fr 1fr";
+      } else {
+        grid.style.gridTemplateColumns = "1fr 1fr";
+        grid.style.gridTemplateRows = "1fr 1fr";
+      }
+
+      guestRemoteCanvas = null;
+
+      for (let i = 0; i < state.layout; i++) {
+        const slotEl = document.createElement("div");
+        slotEl.className = "photo-slot flex items-center justify-center";
+        if (state.layout === 3 && i === 0) {
+          slotEl.style.gridRow = "1 / span 2";
+        }
+
+        const slotData = state.slots[i];
+        const showLiveHere = Boolean(cameraActive && guestRemoteVideo) && i === state.activeSlot && (!slotData.img || state.isCountingDown);
+
+        if (showLiveHere) {
+          const liveCanvas = document.createElement("canvas");
+          liveCanvas.className = "w-full h-full block";
+          slotEl.appendChild(liveCanvas);
+          guestRemoteCanvas = liveCanvas;
+
+          const slotCountdown = document.createElement("div");
+          slotCountdown.id = "guest-slot-countdown";
+          slotCountdown.className = "hidden absolute inset-0 z-30 bg-black/45 flex-col items-center justify-center";
+          slotCountdown.innerHTML = `
+            <span id="guest-countdown-step" class="px-3 py-1 rounded-full bg-[#8c1d1d] text-white text-xs font-bold uppercase tracking-wider mb-1">
+              Ô ${i + 1} / ${state.layout}
+            </span>
+            <div id="guest-countdown-num" class="text-7xl font-black text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)] leading-none">
+              5
+            </div>
+          `;
+          slotEl.appendChild(slotCountdown);
+        } else if (slotData.img) {
+          const imgEl = document.createElement("img");
+          imgEl.src = slotData.img.src;
+          imgEl.className = `w-full h-full object-cover ${getFilterCssClass()}`;
+          imgEl.style.transform = `translate(${slotData.offsetX}px, ${slotData.offsetY}px) scale(${slotData.zoom})`;
+          imgEl.style.transformOrigin = "center center";
+          slotEl.appendChild(imgEl);
+        } else {
+          const placeholder = document.createElement("div");
+          placeholder.className = "text-center px-3";
+          placeholder.innerHTML = `
+            <p class="font-newspaper-body italic text-sm text-[#44403c]">
+              ${state.layout === 1 ? "Khung Ảnh Trang Nhất — Hội Thánh Tin Lành Trung Tín" : `Ô ${i + 1} — Hội Thánh Tin Lành Trung Tín`}
+            </p>
+          `;
+          slotEl.appendChild(placeholder);
+        }
+
+        grid.appendChild(slotEl);
+      }
+
+      if (cameraActive && guestRemoteVideo && !guestLiveCanvasRafId) {
+        startGuestLiveCanvasLoop();
+      }
+    }
+
+    function startGuestLiveCanvasLoop() {
+      const renderFrame = () => {
+        if (guestRemoteCanvas && guestRemoteVideo && guestRemoteVideo.videoWidth > 0 && guestRemoteVideo.videoHeight > 0) {
+          const rect = guestRemoteCanvas.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            if (guestRemoteCanvas.width !== Math.round(rect.width) || guestRemoteCanvas.height !== Math.round(rect.height)) {
+              guestRemoteCanvas.width = Math.round(rect.width);
+              guestRemoteCanvas.height = Math.round(rect.height);
+            }
+            const ctx = guestRemoteCanvas.getContext("2d");
+            const cw = guestRemoteCanvas.width;
+            const ch = guestRemoteCanvas.height;
+            const vw = guestRemoteVideo.videoWidth;
+            const vh = guestRemoteVideo.videoHeight;
+            const scale = Math.max(cw / vw, ch / vh);
+            const drawW = vw * scale;
+            const drawH = vh * scale;
+            const dx = (cw - drawW) / 2;
+            const dy = (ch - drawH) / 2;
+
+            ctx.save();
+            ctx.filter = getCanvasFilterString();
+            if (state.mirrored) {
+              ctx.translate(cw, 0);
+              ctx.scale(-1, 1);
+            }
+            ctx.drawImage(guestRemoteVideo, dx, dy, drawW, drawH);
+            ctx.restore();
+          }
+        }
+        guestLiveCanvasRafId = requestAnimationFrame(renderFrame);
+      };
+      guestLiveCanvasRafId = requestAnimationFrame(renderFrame);
+    }
+
+    function updateGuestCountdownDisplay(stepLabel, secondsLeft, visible) {
+      const box = document.getElementById("guest-slot-countdown");
+      const stepEl = document.getElementById("guest-countdown-step");
+      const numEl = document.getElementById("guest-countdown-num");
+      if (!box) return;
+      if (visible) {
+        box.classList.remove("hidden");
+        box.classList.add("flex");
+        if (stepEl) stepEl.textContent = stepLabel || "";
+        if (numEl) numEl.textContent = secondsLeft;
+      } else {
+        box.classList.add("hidden");
+        box.classList.remove("flex");
+      }
+    }
+
+    function showGuestQrOverlay(dataUrl, shareUrl) {
+      const overlay = document.getElementById("guest-qr-overlay");
+      const previewImg = document.getElementById("guest-qr-preview-img");
+      const qrBox = document.getElementById("guest-qrcode-box");
+      if (!overlay || !qrBox) return;
+
+      if (previewImg && dataUrl) {
+        previewImg.src = dataUrl;
+      }
+      qrBox.innerHTML = "";
+      new QRCode(qrBox, {
+        text: shareUrl || DRIVE_FOLDER_URL,
+        width: 220,
+        height: 220,
+        colorDark: "#1c1917",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      overlay.classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // KHO LƯU TRỮ ẢNH ADMIN (INDEXEDDB + DỰ PHÒNG LOCALSTORAGE KHI ĐA CỬA SỔ)
+    // =========================================================================
+    const ARCHIVE_FALLBACK_KEY = "httl_trungtin_archive_fallback_v1";
+    let db = null;
+
+    function readFallbackArchive() {
+      try {
+        const raw = localStorage.getItem(ARCHIVE_FALLBACK_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function writeFallbackArchive(items) {
+      try {
+        // Giữ tối đa 25 bản gần nhất trong localStorage để tránh vượt hạn mức bộ nhớ trình duyệt
+        const trimmed = items.slice(0, 25);
+        localStorage.setItem(ARCHIVE_FALLBACK_KEY, JSON.stringify(trimmed));
+      } catch (e) {}
+    }
+
+    function initDatabase() {
+      return new Promise((resolve) => {
+        if (!("indexedDB" in window)) {
           updateArchiveBadge();
-          resolve(db);
-        };
-        request.onerror = () => resolve(null);
+          resolve(null);
+          return;
+        }
+        try {
+          const request = indexedDB.open("HTTL_TrungTin_Photobooth_DB", 1);
+          request.onupgradeneeded = (e) => {
+            const database = e.target.result;
+            if (!database.objectStoreNames.contains("newspapers")) {
+              database.createObjectStore("newspapers", { keyPath: "id", autoIncrement: true });
+            }
+          };
+          request.onsuccess = (e) => {
+            db = e.target.result;
+            updateArchiveBadge();
+            resolve(db);
+          };
+          request.onerror = () => {
+            updateArchiveBadge();
+            resolve(null);
+          };
+        } catch (err) {
+          updateArchiveBadge();
+          resolve(null);
+        }
       });
     }
 
     function saveNewspaperToArchive(record) {
       return new Promise((resolve) => {
-        if (!db) return resolve(null);
+        const fallbackItem = {
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          ...record
+        };
+        const currentFallback = readFallbackArchive();
+        writeFallbackArchive([fallbackItem, ...currentFallback]);
+        updateArchiveBadge();
+
+        if (!db) return resolve(fallbackItem.id);
+
         let settled = false;
         const done = (val) => {
           if (!settled) {
             settled = true;
+            updateArchiveBadge();
             resolve(val);
           }
         };
-        setTimeout(() => done(null), 1500);
+
+        setTimeout(() => done(fallbackItem.id), 1500);
+
         try {
           const tx = db.transaction(["newspapers"], "readwrite");
           const store = tx.objectStore("newspapers");
           const req = store.add(record);
-          req.onsuccess = () => {
-            updateArchiveBadge();
-            done(req.result);
-          };
-          req.onerror = () => done(null);
+          req.onsuccess = () => done(req.result);
+          req.onerror = () => done(fallbackItem.id);
         } catch (e) {
-          done(null);
+          done(fallbackItem.id);
         }
       });
     }
 
     function getAllArchivedNewspapers() {
       return new Promise((resolve) => {
-        if (!db) return resolve([]);
-        const tx = db.transaction(["newspapers"], "readonly");
-        const store = tx.objectStore("newspapers");
-        const req = store.getAll();
-        req.onsuccess = () => resolve((req.result || []).reverse());
-        req.onerror = () => resolve([]);
+        const fallbackItems = readFallbackArchive();
+        if (!db) return resolve(fallbackItems);
+
+        let doneFlag = false;
+        const finishWith = (list) => {
+          if (!doneFlag) {
+            doneFlag = true;
+            resolve(list && list.length ? list : fallbackItems);
+          }
+        };
+
+        setTimeout(() => finishWith(fallbackItems), 900);
+
+        try {
+          const tx = db.transaction(["newspapers"], "readonly");
+          const store = tx.objectStore("newspapers");
+          const req = store.getAll();
+          req.onsuccess = () => {
+            const dbItems = (req.result || []).reverse();
+            if (dbItems.length >= fallbackItems.length) {
+              finishWith(dbItems);
+            } else {
+              // Gộp bổ sung nếu bản mới nhất vừa ghi qua fallback khi đa cửa sổ
+              const seenTimes = new Set(dbItems.map((x) => x.createdAt + "|" + x.filename));
+              const merged = [...dbItems];
+              fallbackItems.forEach((fb) => {
+                const key = fb.createdAt + "|" + fb.filename;
+                if (!seenTimes.has(key)) {
+                  merged.unshift(fb);
+                }
+              });
+              finishWith(merged);
+            }
+          };
+          req.onerror = () => finishWith(fallbackItems);
+        } catch (e) {
+          finishWith(fallbackItems);
+        }
       });
     }
 
     function deleteArchivedNewspaper(id) {
       return new Promise((resolve) => {
-        if (!db) return resolve();
-        const tx = db.transaction(["newspapers"], "readwrite");
-        tx.objectStore("newspapers").delete(id).onsuccess = () => {
+        const nextFallback = readFallbackArchive().filter((item) => String(item.id) !== String(id));
+        writeFallbackArchive(nextFallback);
+
+        if (!db) {
           updateArchiveBadge();
           resolve();
-        };
+          return;
+        }
+        try {
+          const tx = db.transaction(["newspapers"], "readwrite");
+          tx.objectStore("newspapers").delete(id).onsuccess = () => {
+            updateArchiveBadge();
+            resolve();
+          };
+        } catch (e) {
+          updateArchiveBadge();
+          resolve();
+        }
       });
     }
 
     async function clearAllArchivedPhotos() {
-      if (!db) return;
       if (!confirm("Bạn có chắc muốn xóa toàn bộ ảnh lưu tạm trên trình duyệt này không? (Ảnh đã đẩy lên Google Drive vẫn an toàn)")) return;
-      const tx = db.transaction(["newspapers"], "readwrite");
-      tx.objectStore("newspapers").clear().onsuccess = () => {
-        updateArchiveBadge();
-        renderAdminGallery();
-        showToast("Đã dọn sạch kho lưu trữ tạm trên trình duyệt.", "info");
-      };
+      writeFallbackArchive([]);
+      if (db) {
+        try {
+          const tx = db.transaction(["newspapers"], "readwrite");
+          tx.objectStore("newspapers").clear();
+        } catch (e) {}
+      }
+      updateArchiveBadge();
+      renderAdminGallery();
+      showToast("Đã dọn sạch kho lưu trữ tạm trên trình duyệt.", "info");
     }
 
     async function updateArchiveBadge() {
@@ -1300,6 +1514,7 @@ function doGet(e) {
 
     async function retakeActiveSlot() {
       if (state.isCountingDown) return;
+      unlockAudioContext();
       if (!state.cameraStream) {
         await startCamera();
         if (!state.cameraStream) return;
@@ -1546,6 +1761,7 @@ function doGet(e) {
     // CAMERA TRỰC TIẾP & CHỤP ĐẾM NGƯỢC 5 GIÂY LIÊN HOÀN (1 -> 4 KHUNG)
     // =========================================================================
     async function handleCameraPrimaryAction() {
+      unlockAudioContext();
       if (!state.cameraStream) {
         await startCamera();
       } else {
@@ -1558,6 +1774,7 @@ function doGet(e) {
     }
 
     async function startCamera() {
+      unlockAudioContext();
       try {
         if (state.cameraStream) {
           state.cameraStream.getTracks().forEach((t) => t.stop());
@@ -1618,24 +1835,80 @@ function doGet(e) {
       await startCamera();
     }
 
-    function playBeep(freq = 660, duration = 0.12) {
+    // Hệ thống âm thanh Web Audio dùng chung (không bao giờ bị trình duyệt ngắt tiếng)
+    let sharedAudioCtx = null;
+
+    function unlockAudioContext() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx || sharedAudioCtx.state === "closed") {
+          sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === "suspended") {
+          sharedAudioCtx.resume().catch(() => {});
+        }
+        return sharedAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playBeep(freq = 780, duration = 0.16, volume = 0.25) {
+      try {
+        const ctx = unlockAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = freq;
-        gain.gain.value = 0.08;
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => {
-          osc.stop();
-          ctx.close();
-        }, duration * 1000);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
       } catch (e) {}
     }
+
+    function playShutterSound() {
+      try {
+        const ctx = unlockAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(1046.5, now); // C6
+        osc2.type = "triangle";
+        osc2.frequency.setValueAtTime(1318.5, now + 0.06); // E6
+
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start(now);
+        osc1.stop(now + 0.12);
+        osc2.start(now + 0.06);
+        osc2.stop(now + 0.28);
+      } catch (e) {}
+    }
+
+    document.addEventListener("pointerdown", unlockAudioContext, { passive: true });
+    document.addEventListener("keydown", unlockAudioContext, { passive: true });
 
     function triggerFlashEffect() {
       const flash = document.getElementById("flash-overlay");
@@ -1645,11 +1918,12 @@ function doGet(e) {
       void flash.offsetWidth;
       flash.classList.add("camera-flash");
       setTimeout(() => flash.classList.add("hidden"), 460);
-      playBeep(980, 0.18);
+      playShutterSound();
     }
 
     async function startSingleSlotCapture() {
       if (!state.cameraStream || state.isCountingDown) return;
+      unlockAudioContext();
       state.isCountingDown = true;
       await run5SecondCountdownForSlot(state.activeSlot, state.layout);
       state.isCountingDown = false;
@@ -1658,6 +1932,7 @@ function doGet(e) {
 
     async function startSequentialCapture() {
       if (!state.cameraStream || state.isCountingDown) return;
+      unlockAudioContext();
       state.isCountingDown = true;
 
       const total = state.layout;
@@ -1693,7 +1968,7 @@ function doGet(e) {
         let secondsLeft = 5;
         if (paperCdNum) paperCdNum.textContent = secondsLeft;
         broadcastCountdownToGuest(`Ô ${slotIndex + 1} / ${totalCount}`, secondsLeft, true);
-        playBeep(740, 0.1);
+        playBeep(780, 0.16, 0.25);
 
         const timer = setInterval(() => {
           if (!state.isCountingDown || !state.cameraStream) {
@@ -1713,7 +1988,8 @@ function doGet(e) {
             const curNum = document.getElementById("paper-countdown-num");
             if (curNum) curNum.textContent = secondsLeft;
             broadcastCountdownToGuest(`Ô ${slotIndex + 1} / ${totalCount}`, secondsLeft, true);
-            playBeep(740, 0.1);
+            const toneFreq = secondsLeft === 1 ? 980 : 780;
+            playBeep(toneFreq, 0.16, 0.26);
           } else {
             clearInterval(timer);
             const curBox = document.getElementById("paper-slot-countdown");
@@ -2197,7 +2473,6 @@ function doGet(e) {
               driveSyncText.innerHTML = `<i class="fa-solid fa-cloud-arrow-up text-emerald-400 mr-1"></i> Đã gửi ảnh vào Google Drive Hội Thánh!`;
             }
           } catch (err) {
-            // Không gửi lại lần 2 để tránh trùng lặp file trên Google Drive
             driveSyncText.innerHTML = `<i class="fa-solid fa-cloud-arrow-up text-emerald-400 mr-1"></i> Đã gửi yêu cầu lưu vào Google Drive!`;
           }
         } else {
