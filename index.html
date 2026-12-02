@@ -1229,7 +1229,6 @@ function doGet(e) {
 
     function writeFallbackArchive(items) {
       try {
-        // Giữ tối đa 25 bản gần nhất trong localStorage để tránh vượt hạn mức bộ nhớ trình duyệt
         const trimmed = items.slice(0, 25);
         localStorage.setItem(ARCHIVE_FALLBACK_KEY, JSON.stringify(trimmed));
       } catch (e) {}
@@ -1325,7 +1324,6 @@ function doGet(e) {
             if (dbItems.length >= fallbackItems.length) {
               finishWith(dbItems);
             } else {
-              // Gộp bổ sung nếu bản mới nhất vừa ghi qua fallback khi đa cửa sổ
               const seenTimes = new Set(dbItems.map((x) => x.createdAt + "|" + x.filename));
               const merged = [...dbItems];
               fallbackItems.forEach((fb) => {
@@ -1835,7 +1833,6 @@ function doGet(e) {
       await startCamera();
     }
 
-    // Hệ thống âm thanh Web Audio dùng chung (không bao giờ bị trình duyệt ngắt tiếng)
     let sharedAudioCtx = null;
 
     function unlockAudioContext() {
@@ -1889,9 +1886,9 @@ function doGet(e) {
         const gain = ctx.createGain();
 
         osc1.type = "sine";
-        osc1.frequency.setValueAtTime(1046.5, now); // C6
+        osc1.frequency.setValueAtTime(1046.5, now);
         osc2.type = "triangle";
-        osc2.frequency.setValueAtTime(1318.5, now + 0.06); // E6
+        osc2.frequency.setValueAtTime(1318.5, now + 0.06);
 
         gain.gain.setValueAtTime(0.28, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
@@ -2126,7 +2123,7 @@ function doGet(e) {
     }
 
     // =========================================================================
-    // VẼ XUẤT TỜ BÁO CHẤT LƯỢNG CAO RA CANVAS (1200 x 1660 PX)
+    // VẼ XUẤT TỜ BÁO CHẤT LƯỢNG CAO RA CANVAS (1500 x 1950 PX)
     // =========================================================================
     function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 6) {
       const words = (text || "").split(/\s+/);
@@ -2166,8 +2163,7 @@ function doGet(e) {
       if (slotData && slotData.img) {
         const img = slotData.img;
         const previewGrid = document.getElementById("paper-photo-grid");
-        const scaleRatio = previewGrid && previewGrid.clientWidth > 0 ? (w / (previewGrid.clientWidth / (state.layout === 2 ? 2 : 1))) : 1.9;
-        const dragScale = previewGrid && previewGrid.clientWidth > 0 ? (1352 / previewGrid.clientWidth) : 2.1;
+        const dragScale = previewGrid && previewGrid.clientWidth > 0 ? (w / (previewGrid.clientWidth / (state.layout === 2 ? 2 : 1))) : 2.1;
 
         const baseScale = Math.max(w / img.width, h / img.height);
         const finalScale = baseScale * slotData.zoom;
@@ -2197,7 +2193,7 @@ function doGet(e) {
     function renderNewspaperToCanvas() {
       const canvas = document.getElementById("export-canvas");
       const W = 1500;
-      const H = 2075;
+      const H = 1950;
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext("2d");
@@ -2227,66 +2223,67 @@ function doGet(e) {
       ctx.font = "700 22px 'Be Vietnam Pro', sans-serif";
       ctx.textBaseline = "alphabetic";
       ctx.textAlign = "left";
-      ctx.fillText("ẤN BẢN ĐẶC BIỆT • MÙA GIÁNG SINH", innerLeft, 122);
+      ctx.fillText("ẤN BẢN ĐẶC BIỆT • MÙA GIÁNG SINH", innerLeft, 120);
       ctx.textAlign = "right";
-      ctx.fillText("GIÁNG SINH 2026 • HTTL TRUNG TÍN", innerRight, 122);
+      ctx.fillText("GIÁNG SINH 2026 • HTTL TRUNG TÍN", innerRight, 120);
 
       ctx.strokeStyle = "#a8a29e";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(innerLeft, 142);
-      ctx.lineTo(innerRight, 142);
+      ctx.moveTo(innerLeft, 140);
+      ctx.lineTo(innerRight, 140);
       ctx.stroke();
 
       ctx.textAlign = "center";
       ctx.fillStyle = "#8c1d1d";
-      ctx.font = "800 27px 'Be Vietnam Pro', sans-serif";
-      ctx.fillText("HỘI THÁNH TIN LÀNH TRUNG TÍN", W / 2, 196);
+      ctx.font = "800 26px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("HỘI THÁNH TIN LÀNH TRUNG TÍN", W / 2, 190);
 
       ctx.fillStyle = "#1c1917";
-      ctx.font = "900 102px 'Playfair Display', Georgia, serif";
-      ctx.fillText("TIN LÀNH GIÁNG SINH", W / 2, 294);
+      ctx.font = "900 98px 'Playfair Display', Georgia, serif";
+      ctx.fillText("TIN LÀNH GIÁNG SINH", W / 2, 284);
 
       ctx.fillStyle = "#44403c";
-      ctx.font = "italic 28px 'Playfair Display', Georgia, serif";
-      ctx.fillText("Ấn phẩm kỷ niệm & chụp ảnh lưu niệm mùa Đấng Christ giáng thế", W / 2, 340);
+      ctx.font = "italic 27px 'Playfair Display', Georgia, serif";
+      ctx.fillText("Ấn phẩm kỷ niệm & chụp ảnh lưu niệm mùa Đấng Christ giáng thế", W / 2, 328);
 
       ctx.strokeStyle = "#1c1917";
       ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.moveTo(innerLeft, 370);
-      ctx.lineTo(innerRight, 370);
+      ctx.moveTo(innerLeft, 356);
+      ctx.lineTo(innerRight, 356);
       ctx.stroke();
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(innerLeft, 381);
-      ctx.lineTo(innerRight, 381);
+      ctx.moveTo(innerLeft, 367);
+      ctx.lineTo(innerRight, 367);
       ctx.stroke();
 
       const badgeW = 520;
-      const badgeH = 46;
+      const badgeH = 44;
       ctx.fillStyle = "#8c1d1d";
-      ctx.fillRect((W - badgeW) / 2, 406, badgeW, badgeH);
+      ctx.fillRect((W - badgeW) / 2, 390, badgeW, badgeH);
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 22px 'Be Vietnam Pro', sans-serif";
-      ctx.fillText("CHỦ ĐỀ GIÁNG SINH NĂM NAY", W / 2, 437);
+      ctx.font = "700 21px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("CHỦ ĐỀ GIÁNG SINH NĂM NAY", W / 2, 420);
 
       ctx.fillStyle = "#1c1917";
-      ctx.font = "900 62px 'Playfair Display', Georgia, serif";
-      ctx.fillText("NGÔI LỜI TRỞ NÊN XÁC THỊT", W / 2, 514);
+      ctx.font = "900 60px 'Playfair Display', Georgia, serif";
+      ctx.fillText("NGÔI LỜI TRỞ NÊN XÁC THỊT", W / 2, 494);
 
       ctx.strokeStyle = "#a8a29e";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(innerLeft, 548);
-      ctx.lineTo(innerRight, 548);
+      ctx.moveTo(innerLeft, 524);
+      ctx.lineTo(innerRight, 524);
       ctx.stroke();
 
+      // Khung lưới ảnh giữ chuẩn tỷ lệ 4:3 (1316 x 986) gọn đẹp như ảnh 1
       const gridX = innerLeft;
-      const gridY = 572;
+      const gridY = 544;
       const gridW = innerW;
-      const gridH = 855;
+      const gridH = Math.round(gridW * 0.75);
       const gap = 5;
 
       if (state.layout === 1) {
@@ -2315,17 +2312,19 @@ function doGet(e) {
       ctx.lineWidth = 4;
       ctx.strokeRect(gridX, gridY, gridW, gridH);
 
-      const capY = gridY + gridH + 22;
+      // Chú thích bám sát ngay dưới khung ảnh
+      const capY = gridY + gridH + 18;
       const captionVal = document.getElementById("input-caption").value.trim();
       ctx.fillStyle = "#8c1d1d";
-      ctx.fillRect(innerLeft, capY, 7, 66);
+      ctx.fillRect(innerLeft, capY, 7, 54);
 
       ctx.fillStyle = "#292524";
-      ctx.font = "italic 29px 'Playfair Display', Georgia, serif";
+      ctx.font = "italic 27px 'Playfair Display', Georgia, serif";
       ctx.textAlign = "left";
-      wrapCanvasText(ctx, captionVal, innerLeft + 24, capY + 26, innerW - 28, 37, 2);
+      wrapCanvasText(ctx, captionVal, innerLeft + 22, capY + 23, innerW - 26, 33, 2);
 
-      const colsTop = capY + 86;
+      // 2 cột thông điệp kéo sát lên ngay dưới chú thích
+      const colsTop = capY + 72;
       ctx.strokeStyle = "#a8a29e";
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -2334,31 +2333,32 @@ function doGet(e) {
       ctx.stroke();
 
       const midX = W / 2;
-      const dividerBottomY = Math.min(1865, colsTop + 265);
+      const dividerBottomY = colsTop + 178;
       ctx.beginPath();
-      ctx.moveTo(midX, colsTop + 20);
+      ctx.moveTo(midX, colsTop + 14);
       ctx.lineTo(midX, dividerBottomY);
       ctx.stroke();
 
       ctx.fillStyle = "#8c1d1d";
-      ctx.font = "800 25px 'Be Vietnam Pro', sans-serif";
-      ctx.fillText("THÔNG ĐIỆP GIÁNG SINH", innerLeft, colsTop + 54);
+      ctx.font = "800 22px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("THÔNG ĐIỆP GIÁNG SINH", innerLeft, colsTop + 42);
 
       ctx.fillStyle = "#292524";
-      ctx.font = "400 29px 'Playfair Display', Georgia, serif";
+      ctx.font = "400 26px 'Playfair Display', Georgia, serif";
       const msgVal = document.getElementById("input-message").value.trim();
-      wrapCanvasText(ctx, msgVal, innerLeft, colsTop + 98, midX - innerLeft - 36, 40, 5);
+      wrapCanvasText(ctx, msgVal, innerLeft, colsTop + 78, midX - innerLeft - 34, 34, 4);
 
       ctx.fillStyle = "#8c1d1d";
-      ctx.font = "800 25px 'Be Vietnam Pro', sans-serif";
-      ctx.fillText("LỜI CHÚA DẪN LỐI", midX + 34, colsTop + 54);
+      ctx.font = "800 22px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("LỜI CHÚA DẪN LỐI", midX + 32, colsTop + 42);
 
       ctx.fillStyle = "#292524";
-      ctx.font = "italic 29px 'Playfair Display', Georgia, serif";
+      ctx.font = "italic 26px 'Playfair Display', Georgia, serif";
       const scripVal = document.getElementById("input-scripture").value.trim();
-      wrapCanvasText(ctx, scripVal, midX + 34, colsTop + 98, innerRight - (midX + 34), 40, 5);
+      wrapCanvasText(ctx, scripVal, midX + 32, colsTop + 78, innerRight - (midX + 32), 34, 4);
 
-      const footerY = 1882;
+      // Chân trang ký tên bám sát ngay dưới 2 cột
+      const footerY = colsTop + 196;
       ctx.strokeStyle = "#1c1917";
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -2367,21 +2367,33 @@ function doGet(e) {
       ctx.stroke();
 
       ctx.fillStyle = "#1c1917";
-      ctx.font = "800 25px 'Be Vietnam Pro', sans-serif";
+      ctx.font = "800 23px 'Be Vietnam Pro', sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText("KÝ TÊN:", innerLeft, footerY + 54);
+      ctx.fillText("KÝ TÊN:", innerLeft, footerY + 42);
 
       ctx.fillStyle = "#8c1d1d";
-      ctx.font = "italic 700 30px 'Playfair Display', Georgia, serif";
+      ctx.font = "italic 700 27px 'Playfair Display', Georgia, serif";
       const sigVal = document.getElementById("input-signature").value.trim() || "Gia đình Hội Thánh Trung Tín";
-      ctx.fillText(sigVal, innerLeft + 124, footerY + 54);
+      ctx.fillText(sigVal, innerLeft + 116, footerY + 42);
 
       ctx.fillStyle = "#1c1917";
-      ctx.font = "700 25px 'Be Vietnam Pro', sans-serif";
+      ctx.font = "700 23px 'Be Vietnam Pro', sans-serif";
       ctx.textAlign = "right";
-      ctx.fillText("✦ BÌNH AN TRONG CHÚA ✦", innerRight, footerY + 54);
+      ctx.fillText("✦ BÌNH AN TRONG CHÚA ✦", innerRight, footerY + 42);
 
-      return canvas.toDataURL("image/png");
+      // Cắt sát phần giấy phía dưới chân trang để không còn khoảng trắng dư thừa
+      const finalH = footerY + 76;
+      const croppedCanvas = document.createElement("canvas");
+      croppedCanvas.width = W;
+      croppedCanvas.height = finalH;
+      const cctx = croppedCanvas.getContext("2d");
+      cctx.drawImage(canvas, 0, 0, W, finalH, 0, 0, W, finalH);
+
+      canvas.width = W;
+      canvas.height = finalH;
+      ctx.drawImage(croppedCanvas, 0, 0);
+
+      return croppedCanvas.toDataURL("image/png");
     }
 
     // =========================================================================
