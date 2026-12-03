@@ -106,7 +106,50 @@
     .camera-flash {
       animation: flashAnim 0.45s ease-out forwards;
     }
+
+    /* VÙNG IN ẤN CHUYÊN DỤNG */
+    #print-sheet-container {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body > *:not(#print-sheet-container) {
+        display: none !important;
+      }
+      #print-sheet-container {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        background: #ffffff !important;
+      }
+      .print-page-item {
+        page-break-after: always;
+        break-after: page;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: hidden !important;
+        background: #ffffff !important;
+        box-sizing: border-box !important;
+      }
+      .print-page-item:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .print-page-item img {
+        max-width: 100% !important;
+        max-height: 100% !important;
+        object-fit: contain !important;
+        display: block !important;
+      }
+    }
   </style>
+  <style id="dynamic-print-page-style"></style>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- THANH TIÊU ĐỀ TRÊN CÙNG -->
@@ -126,7 +169,17 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-2.5">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <button
+          type="button"
+          onclick="openPrintModalFromCurrent()"
+          class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition shadow-sm border border-emerald-400/30"
+          title="Chọn khổ giấy tiệm Photobooth và in ảnh trực tiếp"
+        >
+          <i class="fa-solid fa-print text-emerald-200"></i>
+          <span>In Ảnh</span>
+        </button>
+
         <button
           type="button"
           onclick="openGuestDisplayWindow()"
@@ -423,17 +476,28 @@
         </div>
       </div>
 
-      <!-- NÚT XUẤT TỜ BÁO & TẠO MÃ QR -->
-      <div class="pt-2 space-y-2">
-        <button
-          type="button"
-          id="btn-export-newspaper"
-          onclick="exportAndGenerateQR()"
-          class="w-full py-3.5 px-4 rounded-xl bg-[#8c1d1d] hover:bg-[#a62424] text-white font-bold text-sm flex items-center justify-center gap-2.5 transition shadow-lg border border-red-400/20"
-        >
-          <i class="fa-solid fa-floppy-disk"></i>
-          <span>Xuất Tờ Báo (PNG) &amp; Tạo Mã QR</span>
-        </button>
+      <!-- NÚT XUẤT TỜ BÁO, TẠO MÃ QR & IN ẢNH -->
+      <div class="pt-2 space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <button
+            type="button"
+            id="btn-export-newspaper"
+            onclick="exportAndGenerateQR()"
+            class="sm:col-span-8 py-3.5 px-4 rounded-xl bg-[#8c1d1d] hover:bg-[#a62424] text-white font-bold text-sm flex items-center justify-center gap-2 transition shadow-lg border border-red-400/20"
+          >
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Xuất Báo &amp; Tạo Mã QR</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="openPrintModalFromCurrent()"
+            class="sm:col-span-4 py-3.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-sm flex items-center justify-center gap-2 transition shadow-lg border border-emerald-400/30"
+          >
+            <i class="fa-solid fa-print"></i>
+            <span>In Ảnh</span>
+          </button>
+        </div>
 
         <div class="flex items-center justify-between text-[11px] text-[#a8998e] px-1 pt-1 gap-2 flex-wrap">
           <span><i class="fa-solid fa-cloud-arrow-up text-emerald-400 mr-1"></i> Tự động lưu kho Admin &amp; đồng bộ Google Drive</span>
@@ -546,7 +610,7 @@
     </section>
   </main>
 
-  <!-- MODAL HIỂN THỊ KẾT QUẢ XUẤT BÁO & MÃ QR CHO KHÁCH -->
+  <!-- MODAL HIỂN THỊ KẾT QUẢ XUẤT BÁO, IN ẢNH & MÃ QR CHO KHÁCH -->
   <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-[#211a17] border border-[#42352f] rounded-2xl max-w-3xl w-full p-5 sm:p-7 shadow-2xl space-y-5 my-auto">
       <div class="flex items-center justify-between border-b border-[#382c26] pb-3.5">
@@ -556,7 +620,7 @@
           </div>
           <div>
             <h3 class="font-bold text-base sm:text-lg text-white">Tờ Báo Giáng Sinh Đã Sẵn Sàng!</h3>
-            <p class="text-xs text-[#b5a79c]">Quét mã QR hoặc tải trực tiếp ấn phẩm về máy</p>
+            <p class="text-xs text-[#b5a79c]">In trực tiếp khổ tiệm Photobooth, quét mã QR hoặc tải về máy</p>
           </div>
         </div>
         <button type="button" onclick="closeQrModal()" class="w-8 h-8 rounded-lg bg-[#2e2521] hover:bg-[#3d312c] text-stone-300 flex items-center justify-center">
@@ -598,20 +662,27 @@
             </a>
           </div>
 
-          <div class="w-full grid grid-cols-2 gap-2.5 pt-1">
+          <div class="w-full grid grid-cols-3 gap-2 pt-1">
+            <button
+              type="button"
+              onclick="openPrintModalFromExported()"
+              class="py-2.5 px-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold flex items-center justify-center gap-1.5 transition shadow"
+            >
+              <i class="fa-solid fa-print"></i> In Ảnh
+            </button>
             <button
               type="button"
               onclick="downloadCurrentExportedPng()"
-              class="py-2.5 px-3 rounded-xl bg-[#8c1d1d] hover:bg-[#a62424] text-white text-xs font-bold flex items-center justify-center gap-2 transition"
+              class="py-2.5 px-2.5 rounded-xl bg-[#8c1d1d] hover:bg-[#a62424] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
             >
-              <i class="fa-solid fa-download"></i> Tải Ảnh PNG
+              <i class="fa-solid fa-download"></i> Tải PNG
             </button>
             <button
               type="button"
               onclick="copyShareLink()"
-              class="py-2.5 px-3 rounded-xl bg-[#2e2521] hover:bg-[#3c302b] text-stone-200 text-xs font-semibold flex items-center justify-center gap-2 transition border border-[#463832]"
+              class="py-2.5 px-2.5 rounded-xl bg-[#2e2521] hover:bg-[#3c302b] text-stone-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition border border-[#463832]"
             >
-              <i class="fa-solid fa-link"></i> Sao Chép Link
+              <i class="fa-solid fa-link"></i> Copy Link
             </button>
           </div>
 
@@ -622,6 +693,105 @@
           >
             <i class="fa-solid fa-camera-retro"></i> Chụp Tiếp Cho Người Mới
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CHỌN KHỔ GIẤY IN CHUẨN TIỆM PHOTOBOOTH -->
+  <div id="print-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#211a17] border border-[#42352f] rounded-2xl max-w-4xl w-full p-5 sm:p-7 shadow-2xl space-y-5 my-auto">
+      <div class="flex items-center justify-between border-b border-[#382c26] pb-3.5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-700 flex items-center justify-center text-white shadow">
+            <i class="fa-solid fa-print text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base sm:text-lg text-white">In Ảnh Chuẩn Tiệm Photobooth</h3>
+            <p class="text-xs text-[#b5a79c]">Chọn đúng kích thước giấy in nhiệt / máy in màu của bạn</p>
+          </div>
+        </div>
+        <button type="button" onclick="closePrintModal()" class="w-8 h-8 rounded-lg bg-[#2e2521] hover:bg-[#3d312c] text-stone-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- BÊN TRÁI: CHỌN SIZE & TÙY CHỈNH MÁY IN -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-amber-300">
+              1. Chọn Khổ Giấy In Tiệm Photobooth:
+            </label>
+            <div id="print-size-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 bg-[#181310] border border-[#322722] rounded-xl p-3.5">
+            <div>
+              <label class="block text-[11px] text-[#b5a79c] mb-1.5">Số lượng bản in:</label>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="changePrintCopies(-1)" class="w-8 h-8 rounded-lg bg-[#2e2521] hover:bg-[#3d312c] text-white font-bold">-</button>
+                <span id="print-copies-value" class="flex-1 text-center font-bold text-base text-white">1</span>
+                <button type="button" onclick="changePrintCopies(1)" class="w-8 h-8 rounded-lg bg-[#2e2521] hover:bg-[#3d312c] text-white font-bold">+</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-[#b5a79c] mb-1.5">Căn lề giấy in:</label>
+              <select
+                id="print-margin-mode"
+                onchange="updatePrintPreview()"
+                class="w-full px-3 py-2 rounded-lg bg-[#251d1a] border border-[#42352f] text-xs text-white focus:outline-none focus:border-emerald-500"
+              >
+                <option value="borderless">Tràn viền (0mm - Máy in nhiệt)</option>
+                <option value="small">Chừa viền trắng mỏng (3mm)</option>
+                <option value="standard">Lề an toàn máy in phun (6mm)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-amber-950/35 border border-amber-600/35 rounded-xl p-3 text-[11px] text-amber-200/90 space-y-1">
+            <p class="font-bold text-amber-300"><i class="fa-solid fa-lightbulb mr-1"></i> Mẹo in đẹp như tiệm Photobooth:</p>
+            <p>• Với máy in nhiệt <strong>Canon Selphy CP1500 / DNP</strong>: chọn khổ <strong>4x6 inch (10x15cm)</strong> hoặc <strong>2x6 inch Kép</strong>, bật chế độ <em>Borderless / Không viền</em> trong hộp thoại máy in.</p>
+            <p>• Với máy in màu văn phòng: chọn khổ <strong>A6</strong> hoặc <strong>A5</strong> và tắt mục <em>Headers and footers</em> của trình duyệt.</p>
+          </div>
+        </div>
+
+        <!-- BÊN PHẢI: XEM TRƯỚC KHỔ GIẤY IN & NÚT IN NGAY -->
+        <div class="lg:col-span-5 flex flex-col items-center space-y-4">
+          <div class="w-full bg-[#14100e] border border-[#322722] rounded-xl p-4 flex flex-col items-center justify-center min-h-[340px]">
+            <div class="text-[11px] font-semibold text-[#b5a79c] mb-2.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-ruler-combined text-emerald-400"></i>
+              <span id="print-paper-dim-badge">Khổ giấy: 102 x 152 mm (4x6 inch)</span>
+            </div>
+
+            <div
+              id="print-paper-mockup"
+              class="bg-white shadow-2xl border border-stone-400 flex items-center justify-center overflow-hidden transition-all duration-200"
+              style="width: 210px; height: 315px;"
+            >
+              <img id="print-preview-image" src="" alt="Bản xem trước khi in" class="w-full h-full object-contain" />
+            </div>
+          </div>
+
+          <div class="w-full grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onclick="downloadPrintReadySheet()"
+              class="py-3 px-3 rounded-xl bg-[#2e2521] hover:bg-[#3d312c] text-amber-200 text-xs font-bold flex items-center justify-center gap-1.5 transition border border-[#463832]"
+              title="Tải file ảnh đã dàn đúng khổ giấy để mang đi in ngoài tiệm"
+            >
+              <i class="fa-solid fa-file-export"></i> Tải File Khổ In
+            </button>
+
+            <button
+              type="button"
+              onclick="executeDirectPrint()"
+              class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition shadow-lg"
+            >
+              <i class="fa-solid fa-print"></i> In Ngay
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -668,7 +838,7 @@
       <div id="admin-panel-gallery" class="flex-1 overflow-y-auto space-y-4 pr-1">
         <div class="flex flex-wrap items-center justify-between gap-3 bg-[#181310] p-3.5 rounded-xl border border-[#322722]">
           <p class="text-xs text-[#d6cbc1]">
-            Tất cả ấn phẩm tờ báo của khách sau khi bấm <strong>Xuất Tờ Báo</strong> đều được lưu tại đây để Ban Truyền Thông tải về máy hoặc mở trực tiếp trên Google Drive.
+            Tất cả ấn phẩm tờ báo của khách sau khi bấm <strong>Xuất Tờ Báo</strong> đều được lưu tại đây để Ban Truyền Thông in lại, tải về máy hoặc mở trực tiếp trên Google Drive.
           </p>
           <div class="flex items-center gap-2 shrink-0">
             <a
@@ -785,6 +955,9 @@ function doGet(e) {
 
   <!-- CANVAS ẨN DÙNG ĐỂ VẼ XUẤT FILE TỜ BÁO PNG -->
   <canvas id="export-canvas" class="hidden"></canvas>
+
+  <!-- VÙNG DÀN TRANG IN ẨN (CHỈ HIỆN KHI GỌI LỆNH IN) -->
+  <div id="print-sheet-container"></div>
 
   <!-- GIAO DIỆN MÀN HÌNH THỨ 2 DÀNH CHO KHÁCH (TV / MÀN HÌNH LỚN) -->
   <div id="guest-display-root" class="hidden fixed inset-0 z-50 bg-[#140f0d] flex flex-col items-center justify-center p-2 sm:p-4 overflow-hidden select-none">
@@ -2081,6 +2254,7 @@ function doGet(e) {
         state.isCountingDown = false;
       }
       closeQrModal();
+      closePrintModal();
       if (syncChannel) syncChannel.postMessage({ type: "HIDE_GUEST_QR" });
       for (let i = 0; i < 4; i++) {
         state.slots[i] = { img: null, zoom: 1, offsetX: 0, offsetY: 0 };
@@ -2279,7 +2453,7 @@ function doGet(e) {
       ctx.lineTo(innerRight, 524);
       ctx.stroke();
 
-      // Khung lưới ảnh giữ chuẩn tỷ lệ 4:3 (1316 x 986) gọn đẹp như ảnh 1
+      // Khung lưới ảnh giữ chuẩn tỷ lệ 4:3 (1316 x 986)
       const gridX = innerLeft;
       const gridY = 544;
       const gridW = innerW;
@@ -2381,7 +2555,7 @@ function doGet(e) {
       ctx.textAlign = "right";
       ctx.fillText("✦ BÌNH AN TRONG CHÚA ✦", innerRight, footerY + 42);
 
-      // Cắt sát phần giấy phía dưới chân trang để không còn khoảng trắng dư thừa
+      // Cắt sát phần giấy phía dưới chân trang
       const finalH = footerY + 76;
       const croppedCanvas = document.createElement("canvas");
       croppedCanvas.width = W;
@@ -2394,6 +2568,291 @@ function doGet(e) {
       ctx.drawImage(croppedCanvas, 0, 0);
 
       return croppedCanvas.toDataURL("image/png");
+    }
+
+    // =========================================================================
+    // HỆ THỐNG IN ẢNH CHUẨN TIỆM PHOTOBOOTH (4x6, 2x6 KÉP, 5x7, A6, A5)
+    // =========================================================================
+    const PHOTOBOOTH_PRINT_PRESETS = [
+      {
+        id: "4x6",
+        name: "4x6 inch (10 x 15 cm)",
+        tag: "Chuẩn Tiệm Phổ Biến Nhất",
+        desc: "Khổ chuẩn máy in nhiệt Canon Selphy, DNP, HiTi",
+        widthMm: 102,
+        heightMm: 152,
+        mode: "single"
+      },
+      {
+        id: "2x6-double",
+        name: "2x6 inch Kép (2 dải / tờ 10x15)",
+        tag: "Dải Đôi Cắt Rời",
+        desc: "Nhân đôi 2 tờ báo song song trên giấy 10x15cm để cắt đôi",
+        widthMm: 102,
+        heightMm: 152,
+        mode: "double-strip"
+      },
+      {
+        id: "5x7",
+        name: "5x7 inch (13 x 18 cm)",
+        tag: "Khổ Kỷ Niệm Lớn",
+        desc: "Tờ báo khổ trung trang trọng để lồng khung",
+        widthMm: 127,
+        heightMm: 178,
+        mode: "single"
+      },
+      {
+        id: "a6",
+        name: "Khổ A6 (10.5 x 14.8 cm)",
+        tag: "Máy In Phun / Laser",
+        desc: "Giấy ảnh A6 đóng gói sẵn cho máy in văn phòng",
+        widthMm: 105,
+        heightMm: 148,
+        mode: "single"
+      },
+      {
+        id: "a5",
+        name: "Khổ A5 (14.8 x 21 cm)",
+        tag: "Tờ Báo Khổ Rộng",
+        desc: "In nửa tờ A4 rõ từng dòng chữ Kinh Thánh",
+        widthMm: 148,
+        heightMm: 210,
+        mode: "single"
+      },
+      {
+        id: "a4-double",
+        name: "Khổ A4 Gồm 2 Bản (21 x 29.7 cm)",
+        tag: "Tiết Kiệm Giấy A4",
+        desc: "Xếp 2 tờ báo khổ A5 cạnh nhau trên 1 trang A4 ngang",
+        widthMm: 297,
+        heightMm: 210,
+        mode: "double-strip"
+      }
+    ];
+
+    const printState = {
+      presetId: "4x6",
+      copies: 1,
+      sourceDataUrl: "",
+      composedSheetDataUrl: ""
+    };
+
+    function openPrintModalFromCurrent() {
+      const dataUrl = renderNewspaperToCanvas();
+      printState.sourceDataUrl = dataUrl;
+      openPrintModalWithDataUrl(dataUrl);
+    }
+
+    function openPrintModalFromExported() {
+      const dataUrl = state.lastExportDataUrl || renderNewspaperToCanvas();
+      printState.sourceDataUrl = dataUrl;
+      openPrintModalWithDataUrl(dataUrl);
+    }
+
+    function openPrintModalFromArchive(dataUrl) {
+      printState.sourceDataUrl = dataUrl;
+      openPrintModalWithDataUrl(dataUrl);
+    }
+
+    function openPrintModalWithDataUrl(dataUrl) {
+      printState.sourceDataUrl = dataUrl;
+      printState.copies = 1;
+      document.getElementById("print-copies-value").textContent = "1";
+      renderPrintPresetCards();
+      document.getElementById("print-modal").classList.remove("hidden");
+      updatePrintPreview();
+    }
+
+    function closePrintModal() {
+      document.getElementById("print-modal").classList.add("hidden");
+    }
+
+    function selectPrintPreset(presetId) {
+      printState.presetId = presetId;
+      renderPrintPresetCards();
+      updatePrintPreview();
+    }
+
+    function changePrintCopies(delta) {
+      printState.copies = Math.max(1, Math.min(20, printState.copies + delta));
+      document.getElementById("print-copies-value").textContent = String(printState.copies);
+    }
+
+    function renderPrintPresetCards() {
+      const container = document.getElementById("print-size-options");
+      if (!container) return;
+
+      container.innerHTML = PHOTOBOOTH_PRINT_PRESETS.map((preset) => {
+        const active = preset.id === printState.presetId;
+        return `
+          <button
+            type="button"
+            onclick="selectPrintPreset('${preset.id}')"
+            class="text-left p-3 rounded-xl border transition flex flex-col justify-between gap-1 ${
+              active
+                ? "bg-emerald-950/75 border-emerald-400 ring-1 ring-emerald-400/50 text-white shadow"
+                : "bg-[#181310] border-[#382c26] hover:border-amber-400/50 text-[#e8dfd5]"
+            }"
+          >
+            <div class="flex items-center justify-between gap-1.5 w-full">
+              <span class="font-bold text-xs ${active ? "text-emerald-300" : "text-white"}">${preset.name}</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 ${
+                active ? "bg-emerald-500 text-stone-950" : "bg-[#2b221e] text-amber-300"
+              }">${preset.tag}</span>
+            </div>
+            <p class="text-[11px] text-[#a8998e] leading-snug">${preset.desc}</p>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function buildPrintSheetDataUrl(sourceDataUrl, preset, marginMode) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const dpiScale = 12; // ~300 DPI (12 px/mm)
+          const sheetW = Math.round(preset.widthMm * dpiScale);
+          const sheetH = Math.round(preset.heightMm * dpiScale);
+
+          const marginMm = marginMode === "borderless" ? 0 : marginMode === "small" ? 3 : 6;
+          const pad = Math.round(marginMm * dpiScale);
+
+          const canvas = document.createElement("canvas");
+          canvas.width = sheetW;
+          canvas.height = sheetH;
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, sheetW, sheetH);
+
+          const availW = sheetW - pad * 2;
+          const availH = sheetH - pad * 2;
+
+          if (preset.mode === "double-strip") {
+            const cutGap = Math.round(2 * dpiScale);
+            const colW = (availW - cutGap) / 2;
+
+            for (let c = 0; c < 2; c++) {
+              const boxX = pad + c * (colW + cutGap);
+              const boxY = pad;
+              const scale = Math.min(colW / img.width, availH / img.height);
+              const drawW = img.width * scale;
+              const drawH = img.height * scale;
+              const dx = boxX + (colW - drawW) / 2;
+              const dy = boxY + (availH - drawH) / 2;
+              ctx.drawImage(img, dx, dy, drawW, drawH);
+            }
+
+            // Đường kẻ nét đứt hướng dẫn cắt đôi ở giữa
+            ctx.save();
+            ctx.strokeStyle = "rgba(120, 113, 108, 0.45)";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([12, 10]);
+            ctx.beginPath();
+            ctx.moveTo(sheetW / 2, 0);
+            ctx.lineTo(sheetW / 2, sheetH);
+            ctx.stroke();
+            ctx.restore();
+          } else {
+            const scale = Math.min(availW / img.width, availH / img.height);
+            const drawW = img.width * scale;
+            const drawH = img.height * scale;
+            const dx = pad + (availW - drawW) / 2;
+            const dy = pad + (availH - drawH) / 2;
+            ctx.drawImage(img, dx, dy, drawW, drawH);
+          }
+
+          resolve(canvas.toDataURL("image/png"));
+        };
+        img.src = sourceDataUrl;
+      });
+    }
+
+    async function updatePrintPreview() {
+      const preset = PHOTOBOOTH_PRINT_PRESETS.find((p) => p.id === printState.presetId) || PHOTOBOOTH_PRINT_PRESETS[0];
+      const marginMode = document.getElementById("print-margin-mode")?.value || "borderless";
+
+      const badge = document.getElementById("print-paper-dim-badge");
+      if (badge) {
+        badge.textContent = `Khổ giấy: ${preset.widthMm} x ${preset.heightMm} mm (${preset.name})`;
+      }
+
+      const mockup = document.getElementById("print-paper-mockup");
+      if (mockup) {
+        const maxBoxW = 260;
+        const maxBoxH = 290;
+        const ratio = preset.widthMm / preset.heightMm;
+        if (ratio >= 1) {
+          mockup.style.width = `${maxBoxW}px`;
+          mockup.style.height = `${Math.round(maxBoxW / ratio)}px`;
+        } else {
+          mockup.style.height = `${maxBoxH}px`;
+          mockup.style.width = `${Math.round(maxBoxH * ratio)}px`;
+        }
+      }
+
+      if (!printState.sourceDataUrl) return;
+      const sheetUrl = await buildPrintSheetDataUrl(printState.sourceDataUrl, preset, marginMode);
+      printState.composedSheetDataUrl = sheetUrl;
+
+      const previewImg = document.getElementById("print-preview-image");
+      if (previewImg) {
+        previewImg.src = sheetUrl;
+      }
+    }
+
+    async function downloadPrintReadySheet() {
+      if (!printState.composedSheetDataUrl) {
+        await updatePrintPreview();
+      }
+      const preset = PHOTOBOOTH_PRINT_PRESETS.find((p) => p.id === printState.presetId) || PHOTOBOOTH_PRINT_PRESETS[0];
+      const a = document.createElement("a");
+      a.href = printState.composedSheetDataUrl;
+      a.download = `In-Photobooth-${preset.id}-HTTL-Trung-Tin.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`Đã tải file ảnh dàn sẵn khổ ${preset.name}!`, "success");
+    }
+
+    async function executeDirectPrint() {
+      if (!printState.composedSheetDataUrl) {
+        await updatePrintPreview();
+      }
+
+      const preset = PHOTOBOOTH_PRINT_PRESETS.find((p) => p.id === printState.presetId) || PHOTOBOOTH_PRINT_PRESETS[0];
+      const dynamicStyle = document.getElementById("dynamic-print-page-style");
+      if (dynamicStyle) {
+        dynamicStyle.textContent = `
+          @media print {
+            @page {
+              size: ${preset.widthMm}mm ${preset.heightMm}mm;
+              margin: 0mm;
+            }
+            .print-page-item {
+              width: ${preset.widthMm}mm !important;
+              height: ${preset.heightMm}mm !important;
+            }
+          }
+        `;
+      }
+
+      const container = document.getElementById("print-sheet-container");
+      container.innerHTML = "";
+      for (let i = 0; i < printState.copies; i++) {
+        const pageDiv = document.createElement("div");
+        pageDiv.className = "print-page-item";
+        const imgEl = document.createElement("img");
+        imgEl.src = printState.composedSheetDataUrl;
+        pageDiv.appendChild(imgEl);
+        container.appendChild(pageDiv);
+      }
+
+      setTimeout(() => {
+        window.print();
+      }, 150);
     }
 
     // =========================================================================
@@ -2533,10 +2992,40 @@ function doGet(e) {
       document.body.removeChild(a);
     }
 
-    function copyShareLink() {
-      navigator.clipboard.writeText(state.lastShareUrl || DRIVE_FOLDER_URL).then(() => {
+    async function copyTextSafely(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {}
+
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.top = "-9999px";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(textarea);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function copyShareLink() {
+      const targetLink = state.lastShareUrl || DRIVE_FOLDER_URL;
+      const copied = await copyTextSafely(targetLink);
+      if (copied) {
         showToast("Đã sao chép đường dẫn tải ảnh!", "success");
-      });
+      } else {
+        showToast("Không thể tự động sao chép trong khung xem trước. Hãy bấm 'Mở Drive'!", "warning");
+      }
     }
 
     // =========================================================================
@@ -2572,9 +3061,12 @@ function doGet(e) {
       }
     }
 
+    let currentAdminItemsCache = [];
+
     async function renderAdminGallery() {
       const grid = document.getElementById("admin-gallery-grid");
       const items = await getAllArchivedNewspapers();
+      currentAdminItemsCache = items;
       await updateArchiveBadge();
 
       if (!items.length) {
@@ -2582,7 +3074,7 @@ function doGet(e) {
           <div class="col-span-full py-12 text-center bg-[#181310] rounded-xl border border-dashed border-[#382c26]">
             <i class="fa-regular fa-newspaper text-3xl text-[#786a61] mb-2"></i>
             <p class="text-sm font-semibold text-[#d6cbc1]">Chưa có tờ báo nào trong kho lưu trữ</p>
-            <p class="text-xs text-[#9e8f84] mt-1">Khi khách chụp xong và bấm “Xuất Tờ Báo (PNG) &amp; Tạo Mã QR”, ảnh sẽ tự động lưu tại đây.</p>
+            <p class="text-xs text-[#9e8f84] mt-1">Khi khách chụp xong và bấm “Xuất Báo &amp; Tạo Mã QR”, ảnh sẽ tự động lưu tại đây.</p>
           </div>
         `;
         return;
@@ -2590,7 +3082,7 @@ function doGet(e) {
 
       grid.innerHTML = items
         .map(
-          (item) => `
+          (item, idx) => `
           <div class="bg-[#181310] border border-[#382c26] rounded-xl overflow-hidden flex flex-col">
             <div class="bg-[#110d0b] p-2.5 flex justify-center">
               <img src="${item.dataUrl}" alt="${item.filename}" class="h-64 w-auto object-contain rounded shadow" />
@@ -2600,18 +3092,25 @@ function doGet(e) {
                 <p class="text-xs font-bold text-white truncate">${item.signature || "Gia đình Hội Thánh Trung Tín"}</p>
                 <p class="text-[11px] text-[#9e8f84]">${item.createdAt} &bull; ${item.layout} khung</p>
               </div>
-              <div class="grid grid-cols-2 gap-2 pt-1">
+              <div class="grid grid-cols-3 gap-1.5 pt-1">
+                <button
+                  type="button"
+                  onclick="printArchivedItemByIndex(${idx})"
+                  class="py-1.5 px-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold text-center"
+                >
+                  <i class="fa-solid fa-print mr-1"></i> In
+                </button>
                 <a
                   href="${item.dataUrl}"
                   download="${item.filename}"
-                  class="py-1.5 px-2.5 rounded-lg bg-[#8c1d1d] hover:bg-[#a62424] text-white text-[11px] font-bold text-center"
+                  class="py-1.5 px-2 rounded-lg bg-[#8c1d1d] hover:bg-[#a62424] text-white text-[11px] font-bold text-center"
                 >
-                  <i class="fa-solid fa-download mr-1"></i> Tải PNG
+                  <i class="fa-solid fa-download mr-1"></i> Tải
                 </a>
                 <button
                   type="button"
                   onclick="removeSingleArchiveItem(${item.id})"
-                  class="py-1.5 px-2.5 rounded-lg bg-[#2e2521] hover:bg-red-950 text-stone-300 hover:text-red-300 text-[11px] font-semibold"
+                  class="py-1.5 px-2 rounded-lg bg-[#2e2521] hover:bg-red-950 text-stone-300 hover:text-red-300 text-[11px] font-semibold"
                 >
                   <i class="fa-solid fa-trash mr-1"></i> Xóa
                 </button>
@@ -2621,6 +3120,12 @@ function doGet(e) {
         `
         )
         .join("");
+    }
+
+    function printArchivedItemByIndex(idx) {
+      const item = currentAdminItemsCache[idx];
+      if (!item || !item.dataUrl) return;
+      openPrintModalFromArchive(item.dataUrl);
     }
 
     async function removeSingleArchiveItem(id) {
@@ -2699,11 +3204,14 @@ function doGet(e) {
       }
     }
 
-    function copyGasScriptCode() {
+    async function copyGasScriptCode() {
       const code = document.getElementById("gas-script-code").textContent;
-      navigator.clipboard.writeText(code).then(() => {
+      const copied = await copyTextSafely(code);
+      if (copied) {
         showToast("Đã sao chép đoạn mã Google Apps Script!", "success");
-      });
+      } else {
+        showToast("Không thể tự động sao chép trong khung xem trước.", "warning");
+      }
     }
 
     // =========================================================================
