@@ -2297,7 +2297,7 @@ function doGet(e) {
     }
 
     // =========================================================================
-    // VẼ XUẤT TỜ BÁO CHẤT LƯỢNG CAO RA CANVAS (1500 x 1950 PX)
+    // VẼ XUẤT TỜ BÁO CHẤT LƯỢNG CAO RA CANVAS (KHUNG VIỀN KHÉP KÍN 4 CẠNH)
     // =========================================================================
     function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 6) {
       const words = (text || "").split(/\s+/);
@@ -2367,13 +2367,29 @@ function doGet(e) {
     function renderNewspaperToCanvas() {
       const canvas = document.getElementById("export-canvas");
       const W = 1500;
-      const H = 1950;
+      const margin = 52;
+      const innerLeft = 92;
+      const innerRight = W - 92;
+      const innerW = innerRight - innerLeft;
+
+      // Tính trước tọa độ theo nội dung để đóng khung 4 cạnh cân đối tuyệt đối
+      const gridX = innerLeft;
+      const gridY = 544;
+      const gridW = innerW;
+      const gridH = Math.round(gridW * 0.75);
+      const capY = gridY + gridH + 18;
+      const colsTop = capY + 72;
+      const footerY = colsTop + 196;
+      const frameBottomY = footerY + 68;
+      const H = frameBottomY + margin;
+
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext("2d");
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
 
+      // Nền giấy báo màu kem
       ctx.fillStyle = "#f5f1e6";
       ctx.fillRect(0, 0, W, H);
 
@@ -2384,14 +2400,10 @@ function doGet(e) {
         }
       }
 
-      const margin = 52;
+      // Khung viền đen khép kín 4 cạnh (trên, dưới, trái, phải đều cách mép 52px)
       ctx.strokeStyle = "#1c1917";
       ctx.lineWidth = 5;
       ctx.strokeRect(margin, margin, W - margin * 2, H - margin * 2);
-
-      const innerLeft = 92;
-      const innerRight = W - 92;
-      const innerW = innerRight - innerLeft;
 
       ctx.fillStyle = "#292524";
       ctx.font = "700 22px 'Be Vietnam Pro', sans-serif";
@@ -2453,13 +2465,8 @@ function doGet(e) {
       ctx.lineTo(innerRight, 524);
       ctx.stroke();
 
-      // Khung lưới ảnh giữ chuẩn tỷ lệ 4:3 (1316 x 986)
-      const gridX = innerLeft;
-      const gridY = 544;
-      const gridW = innerW;
-      const gridH = Math.round(gridW * 0.75);
+      // Khung lưới ảnh giữ chuẩn tỷ lệ 4:3
       const gap = 5;
-
       if (state.layout === 1) {
         drawSlotImageOnExportCanvas(ctx, 0, gridX, gridY, gridW, gridH);
       } else if (state.layout === 2) {
@@ -2487,7 +2494,6 @@ function doGet(e) {
       ctx.strokeRect(gridX, gridY, gridW, gridH);
 
       // Chú thích bám sát ngay dưới khung ảnh
-      const capY = gridY + gridH + 18;
       const captionVal = document.getElementById("input-caption").value.trim();
       ctx.fillStyle = "#8c1d1d";
       ctx.fillRect(innerLeft, capY, 7, 54);
@@ -2497,8 +2503,7 @@ function doGet(e) {
       ctx.textAlign = "left";
       wrapCanvasText(ctx, captionVal, innerLeft + 22, capY + 23, innerW - 26, 33, 2);
 
-      // 2 cột thông điệp kéo sát lên ngay dưới chú thích
-      const colsTop = capY + 72;
+      // 2 cột thông điệp
       ctx.strokeStyle = "#a8a29e";
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -2531,8 +2536,7 @@ function doGet(e) {
       const scripVal = document.getElementById("input-scripture").value.trim();
       wrapCanvasText(ctx, scripVal, midX + 32, colsTop + 78, innerRight - (midX + 32), 34, 4);
 
-      // Chân trang ký tên bám sát ngay dưới 2 cột
-      const footerY = colsTop + 196;
+      // Chân trang ký tên
       ctx.strokeStyle = "#1c1917";
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -2555,19 +2559,7 @@ function doGet(e) {
       ctx.textAlign = "right";
       ctx.fillText("✦ BÌNH AN TRONG CHÚA ✦", innerRight, footerY + 42);
 
-      // Cắt sát phần giấy phía dưới chân trang
-      const finalH = footerY + 76;
-      const croppedCanvas = document.createElement("canvas");
-      croppedCanvas.width = W;
-      croppedCanvas.height = finalH;
-      const cctx = croppedCanvas.getContext("2d");
-      cctx.drawImage(canvas, 0, 0, W, finalH, 0, 0, W, finalH);
-
-      canvas.width = W;
-      canvas.height = finalH;
-      ctx.drawImage(croppedCanvas, 0, 0);
-
-      return croppedCanvas.toDataURL("image/png");
+      return canvas.toDataURL("image/png");
     }
 
     // =========================================================================
@@ -2617,6 +2609,15 @@ function doGet(e) {
         desc: "In nửa tờ A4 rõ từng dòng chữ Kinh Thánh",
         widthMm: 148,
         heightMm: 210,
+        mode: "single"
+      },
+      {
+        id: "a4-full",
+        name: "Khổ A4 Full Trang (21 x 29.7 cm)",
+        tag: "Ấn Phẩm Khổ Lớn",
+        desc: "In trọn 1 tờ báo Giáng Sinh khổ lớn đầy cả trang A4 đứng",
+        widthMm: 210,
+        heightMm: 297,
         mode: "single"
       },
       {
