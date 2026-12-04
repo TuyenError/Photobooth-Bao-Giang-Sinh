@@ -66,8 +66,8 @@
     }
 
     .photo-slot {
-      position: relative;
-      overflow: hidden;
+      position: relative !important;
+      overflow: hidden !important;
       background-color: #dfd6c3;
       user-select: none;
       touch-action: none;
@@ -1024,7 +1024,7 @@ function doGet(e) {
 
   <!-- GIAO DIỆN MÀN HÌNH THỨ 2 DÀNH CHO KHÁCH -->
   <div id="guest-display-root" class="hidden fixed inset-0 z-50 bg-[#140f0d] flex flex-col items-center justify-between p-2 sm:p-4 overflow-hidden select-none">
-    <div class="fixed top-3 right-3 z-50 flex items-center gap-2 opacity-80 hover:opacity-100 transition">
+    <div class="fixed top-3 right-3 z-50 flex items-center gap-2 opacity-85 hover:opacity-100 transition">
       <span class="px-2.5 py-1 rounded-full bg-emerald-950/90 border border-emerald-600/50 text-emerald-300 text-[11px] font-semibold">
         <i class="fa-solid fa-link mr-1"></i> Đã kết nối máy điều khiển
       </span>
@@ -1757,7 +1757,7 @@ function doGet(e) {
 
       renderFrameSelectorGrid();
       applyFrameThemeToPaper();
-      renderPaperPhotoGrid();
+      renderPaperPhotoGrid(Boolean(state.cameraStream));
       broadcastStateToGuest();
       showToast(`Đã chọn mẫu "${frame.name}" kèm nội dung & bố cục riêng!`, "info");
     }
@@ -1888,6 +1888,10 @@ function doGet(e) {
     let guestLiveCanvasRafId = null;
     let guestRemoteVideo = null;
     let guestRemoteCanvas = null;
+    let guestCameraStartingPromise = null;
+    let guestCameraPermissionDenied = false;
+    let guestFallbackFrameImg = null;
+    let mainRelayInterval = null;
 
     function sendSyncPacket(packet) {
       if (syncChannel) {
@@ -1904,6 +1908,49 @@ function doGet(e) {
         try {
           window.opener.postMessage(packet, "*");
         } catch (e) {}
+      }
+    }
+
+    function startMainCameraFrameRelay() {
+      if (isGuestDisplayMode) return;
+      stopMainCameraFrameRelay();
+      const relayCanvas = document.createElement("canvas");
+      relayCanvas.width = 480;
+      relayCanvas.height = 360;
+      const rCtx = relayCanvas.getContext("2d");
+
+      mainRelayInterval = setInterval(() => {
+        if (!state.cameraStream) {
+          stopMainCameraFrameRelay();
+          return;
+        }
+        const video = document.getElementById("camera-video");
+        if (!video || !video.videoWidth || !video.videoHeight) return;
+
+        rCtx.save();
+        rCtx.clearRect(0, 0, relayCanvas.width, relayCanvas.height);
+        if (state.mirrored) {
+          rCtx.translate(relayCanvas.width, 0);
+          rCtx.scale(-1, 1);
+        }
+        rCtx.drawImage(video, 0, 0, relayCanvas.width, relayCanvas.height);
+        rCtx.restore();
+
+        try {
+          const frameDataUrl = relayCanvas.toDataURL("image/jpeg", 0.65);
+          sendSyncPacket({
+            type: "LIVE_CAMERA_FRAME",
+            slot: state.activeSlot,
+            frameDataUrl
+          });
+        } catch (e) {}
+      }, 90);
+    }
+
+    function stopMainCameraFrameRelay() {
+      if (mainRelayInterval) {
+        clearInterval(mainRelayInterval);
+        mainRelayInterval = null;
       }
     }
 
@@ -1924,6 +1971,7 @@ function doGet(e) {
         activeSlot: state.activeSlot,
         filter: state.filter,
         mirrored: state.mirrored,
+        facingMode: state.facingMode,
         cameraActive: Boolean(state.cameraStream),
         texts: {
           topLeft: document.getElementById("paper-top-left-label")?.textContent || "",
@@ -2019,11 +2067,102 @@ function doGet(e) {
       }
     }
 
+    async function ensureGuestCameraStream(shouldBeActive) {
+      if (!isGuestDisplayMode) return;
+      if (!shouldBeActive) {
+        if (state.cameraStream) {
+          state.cameraStream.getTracks().forEach((t) => t.stop());
+          state.cameraStream = null;
+        }
+        guestRemoteVideo = null;
+        return;
+      }
+
+      if (state.cameraStream && state.cameraStream.active) {
+        attachLiveCameraPreviewIntoActiveSlot();
+        return;
+      }
+
+      if (guestCameraPermissionDenied) {
+        return;
+      }
+
+      if (guestCameraStartingPromise) {
+        await guestCameraStartingPromise;
+        attachLiveCameraPreviewIntoActiveSlot();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        guestCameraPermissionDenied = true;
+        return;
+      }
+
+      if (navigator.permissions && navigator.permissions.query) {
+        try {
+          const perm = await navigator.permissions.query({ name: "camera" });
+          if (perm.state === "denied") {
+            guestCameraPermissionDenied = true;
+            return;
+          }
+        } catch (e) {}
+      }
+
+      guestCameraStartingPromise = (async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: state.facingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
+            audio: false
+          });
+          state.cameraStream = stream;
+          guestRemoteVideo = document.createElement("video");
+          guestRemoteVideo.srcObject = stream;
+          guestRemoteVideo.autoplay = true;
+          guestRemoteVideo.playsInline = true;
+          guestRemoteVideo.muted = true;
+          await guestRemoteVideo.play().catch(() => {});
+          attachLiveCameraPreviewIntoActiveSlot();
+        } catch (e) {
+          guestCameraPermissionDenied = true;
+        } finally {
+          guestCameraStartingPromise = null;
+        }
+      })();
+
+      await guestCameraStartingPromise;
+    }
+
+    function renderRelayedCameraFrameOnGuest(slotIdx, frameDataUrl) {
+      if (!isGuestDisplayMode || (state.cameraStream && state.cameraStream.active)) return;
+      const stage = document.getElementById("guest-newspaper-stage");
+      if (!stage) return;
+      const targetSlotEl =
+        stage.querySelector(`.photo-slot[data-slot-index="${slotIdx}"]`) ||
+        stage.querySelector(`.photo-slot[data-slot-index="0"]`);
+      if (!targetSlotEl) return;
+
+      let imgEl = targetSlotEl.querySelector("img.guest-relayed-cam");
+      if (!imgEl) {
+        const savedCountdownBadge = document.getElementById("guest-live-countdown-badge");
+        targetSlotEl.innerHTML = "";
+        imgEl = document.createElement("img");
+        imgEl.className = `guest-relayed-cam w-full h-full object-cover pointer-events-none filter-${state.filter}`;
+        targetSlotEl.appendChild(imgEl);
+        if (savedCountdownBadge) {
+          targetSlotEl.appendChild(savedCountdownBadge);
+        }
+      }
+      imgEl.className = `guest-relayed-cam w-full h-full object-cover pointer-events-none filter-${state.filter}`;
+      imgEl.src = frameDataUrl;
+    }
+
     function handleIncomingSyncMessage(msg) {
       if (!msg || typeof msg !== "object") return;
       if (isGuestDisplayMode) {
         if (msg.type === "STATE_SYNC" && msg.payload) {
           applyGuestSyncedState(msg.payload);
+        } else if (msg.type === "LIVE_CAMERA_FRAME" && msg.frameDataUrl) {
+          renderRelayedCameraFrameOnGuest(msg.slot ?? state.activeSlot, msg.frameDataUrl);
         } else if (msg.type === "COUNTDOWN_SYNC") {
           updateGuestCountdownDisplay(msg.stepLabel, msg.secondsLeft, msg.visible);
         } else if (msg.type === "FLASH_EFFECT") {
@@ -2062,23 +2201,6 @@ function doGet(e) {
       renderGuestFramePickerCards();
       requestAnimationFrame(() => autoScaleGuestNewspaper());
       window.addEventListener("resize", autoScaleGuestNewspaper);
-
-      if (navigator.mediaDevices?.getUserMedia) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: state.facingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
-            audio: false
-          });
-          state.cameraStream = stream;
-          guestRemoteVideo = document.createElement("video");
-          guestRemoteVideo.srcObject = stream;
-          guestRemoteVideo.autoplay = true;
-          guestRemoteVideo.playsInline = true;
-          guestRemoteVideo.muted = true;
-          await guestRemoteVideo.play().catch(() => {});
-          renderPaperPhotoGrid(true);
-        } catch (e) {}
-      }
 
       window.addEventListener("message", (event) => handleIncomingSyncMessage(event.data));
       if (syncChannel) {
@@ -2180,7 +2302,7 @@ function doGet(e) {
       }
 
       applyFrameThemeToPaper();
-      renderPaperPhotoGrid();
+      renderPaperPhotoGrid(Boolean(state.cameraStream));
       renderGuestFramePickerCards();
       requestAnimationFrame(() => autoScaleGuestNewspaper());
 
@@ -2204,6 +2326,9 @@ function doGet(e) {
       state.activeSlot = payload.activeSlot;
       state.filter = payload.filter;
       state.mirrored = payload.mirrored;
+      if (payload.facingMode) {
+        state.facingMode = payload.facingMode;
+      }
 
       if (payload.texts) {
         if (payload.texts.topLeft) document.getElementById("paper-top-left-label").textContent = payload.texts.topLeft;
@@ -2221,6 +2346,9 @@ function doGet(e) {
         document.getElementById("paper-signature").textContent = payload.texts.signature;
       }
 
+      const showCam = Boolean(payload.cameraActive);
+      ensureGuestCameraStream(showCam);
+
       if (Array.isArray(payload.slots)) {
         let pendingLoads = 0;
         payload.slots.forEach((sData, idx) => {
@@ -2236,7 +2364,7 @@ function doGet(e) {
               state.slots[idx].img = imageObj;
               pendingLoads--;
               if (pendingLoads <= 0) {
-                renderPaperPhotoGrid(payload.cameraActive);
+                renderPaperPhotoGrid(showCam);
                 requestAnimationFrame(() => autoScaleGuestNewspaper());
               }
             };
@@ -2244,33 +2372,44 @@ function doGet(e) {
           }
         });
         if (pendingLoads === 0) {
-          renderPaperPhotoGrid(payload.cameraActive);
+          renderPaperPhotoGrid(showCam);
         }
       } else {
-        renderPaperPhotoGrid(payload.cameraActive);
+        renderPaperPhotoGrid(showCam);
       }
       requestAnimationFrame(() => autoScaleGuestNewspaper());
     }
 
     function updateGuestCountdownDisplay(stepLabel, secondsLeft, visible) {
-      let badge = document.getElementById("guest-live-countdown-badge");
-      if (!badge) {
-        const slotEl = document.querySelector("#guest-newspaper-stage .photo-slot.active-slot") || document.getElementById("guest-newspaper-stage");
-        if (!slotEl) return;
-        badge = document.createElement("div");
-        badge.id = "guest-live-countdown-badge";
-        badge.className = "pointer-events-none absolute inset-0 z-30 bg-black/45 flex flex-col items-center justify-center";
-        badge.innerHTML = `
-          <span id="guest-cd-step" class="px-4 py-1.5 rounded-full bg-[#8c1d1d] text-white text-sm font-bold uppercase tracking-wider mb-2 shadow-lg"></span>
-          <div id="guest-cd-num" class="text-8xl font-black text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)]">5</div>
-          <p class="text-sm text-amber-200 mt-2 font-semibold">Hãy nhìn vào ống kính &amp; tươi cười!</p>
-        `;
-        slotEl.appendChild(badge);
-      }
+      const existingBadge = document.getElementById("guest-live-countdown-badge");
       if (!visible) {
-        badge.remove();
+        if (existingBadge) existingBadge.remove();
         return;
       }
+
+      ensureGuestCameraStream(true);
+
+      const targetSlotEl =
+        document.querySelector(`#guest-newspaper-stage .photo-slot[data-slot-index="${state.activeSlot}"]`) ||
+        document.querySelector("#guest-newspaper-stage .photo-slot.active-slot") ||
+        document.getElementById("guest-newspaper-stage");
+
+      if (!targetSlotEl) return;
+
+      let badge = existingBadge;
+      if (!badge || badge.parentElement !== targetSlotEl) {
+        if (badge) badge.remove();
+        badge = document.createElement("div");
+        badge.id = "guest-live-countdown-badge";
+        badge.className = "pointer-events-none absolute inset-0 z-30 bg-black/45 flex flex-col items-center justify-center p-2 text-center";
+        badge.innerHTML = `
+          <span id="guest-cd-step" class="px-3.5 py-1 rounded-full bg-[#8c1d1d] text-white text-xs sm:text-sm font-bold uppercase tracking-wider mb-1.5 shadow-lg"></span>
+          <div id="guest-cd-num" class="text-6xl sm:text-8xl font-black text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] leading-none">5</div>
+          <p class="text-xs sm:text-sm text-amber-200 mt-1.5 font-semibold">Hãy nhìn vào ống kính &amp; tươi cười!</p>
+        `;
+        targetSlotEl.appendChild(badge);
+      }
+
       const stepEl = document.getElementById("guest-cd-step");
       const numEl = document.getElementById("guest-cd-num");
       if (stepEl) stepEl.textContent = stepLabel || "";
@@ -2496,7 +2635,7 @@ function doGet(e) {
       }
 
       selectSlot(state.activeSlot);
-      renderPaperPhotoGrid();
+      renderPaperPhotoGrid(Boolean(state.cameraStream));
       renderReviewStrip();
       broadcastStateToGuest();
     }
@@ -2527,6 +2666,9 @@ function doGet(e) {
         const sIdx = Number(el.dataset.slotIndex);
         el.classList.toggle("active-slot", sIdx === idx);
       });
+      if (state.cameraStream) {
+        renderPaperPhotoGrid(true);
+      }
       renderReviewStrip();
       broadcastStateToGuest();
     }
@@ -2541,7 +2683,7 @@ function doGet(e) {
           btn.className = "filter-btn py-2 px-2 rounded-xl text-xs font-semibold transition border bg-[#181310] text-[#c7bbb0] border-[#322722] hover:border-[#524139]";
         }
       });
-      renderPaperPhotoGrid();
+      renderPaperPhotoGrid(Boolean(state.cameraStream));
       renderReviewStrip();
       broadcastStateToGuest();
     }
@@ -2586,7 +2728,7 @@ function doGet(e) {
         document.getElementById("input-signature").value.trim() || "Gia đình Hội Thánh Trung Tín";
 
       if (getActiveFrameTheme().layoutMode !== "standard") {
-        renderPaperPhotoGrid();
+        renderPaperPhotoGrid(Boolean(state.cameraStream));
       }
       broadcastStateToGuest();
     }
@@ -2602,7 +2744,7 @@ function doGet(e) {
     function createInteractiveSlotElement(idx, extraClass = "", labelPrefix = "Ô") {
       const fTheme = getActiveFrameTheme();
       const slot = document.createElement("div");
-      slot.className = `photo-slot flex items-center justify-center ${extraClass} ${idx === state.activeSlot ? "active-slot" : ""}`;
+      slot.className = `photo-slot relative overflow-hidden flex items-center justify-center ${extraClass} ${idx === state.activeSlot ? "active-slot" : ""}`;
       slot.style.backgroundColor = fTheme.slotBg;
       slot.dataset.slotIndex = idx;
 
@@ -2675,7 +2817,14 @@ function doGet(e) {
     }
 
     function attachLiveCameraPreviewIntoActiveSlot() {
-      const activeEl = document.querySelector(`.photo-slot[data-slot-index="${state.activeSlot}"]`);
+      const rootScope = isGuestDisplayMode
+        ? document.getElementById("guest-newspaper-stage")
+        : document.getElementById("newspaper-wrapper");
+      if (!rootScope) return;
+
+      const activeEl =
+        rootScope.querySelector(`.photo-slot[data-slot-index="${state.activeSlot}"]`) ||
+        rootScope.querySelector(`.photo-slot[data-slot-index="0"]`);
       if (!activeEl) return;
 
       if (!isGuestDisplayMode) {
@@ -2712,10 +2861,14 @@ function doGet(e) {
         };
         requestAnimationFrame(drawFrame);
       } else if (guestRemoteVideo && state.cameraStream) {
+        const savedCountdownBadge = document.getElementById("guest-live-countdown-badge");
         activeEl.innerHTML = "";
         guestRemoteCanvas = document.createElement("canvas");
         guestRemoteCanvas.className = `w-full h-full object-cover pointer-events-none filter-${state.filter}`;
         activeEl.appendChild(guestRemoteCanvas);
+        if (savedCountdownBadge) {
+          activeEl.appendChild(savedCountdownBadge);
+        }
 
         const ctx = guestRemoteCanvas.getContext("2d");
         const drawGuestFrame = () => {
@@ -3145,6 +3298,10 @@ function doGet(e) {
 
     async function startCamera() {
       try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast("Trình duyệt không hỗ trợ Camera. Vui lòng dùng nút Tải Ảnh!", "warning");
+          return;
+        }
         if (state.cameraStream) {
           state.cameraStream.getTracks().forEach((t) => t.stop());
         }
@@ -3168,16 +3325,17 @@ function doGet(e) {
         pill.textContent = "Camera đang bật";
         pill.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700/50";
         renderPaperPhotoGrid(true);
+        startMainCameraFrameRelay();
         broadcastStateToGuest();
         showToast("Camera đã sẵn sàng! Màn hình khách cũng hiển thị trực tiếp.", "success");
       } catch (err) {
-        console.error(err);
-        showToast("Không thể truy cập Camera. Vui lòng cấp quyền Camera hoặc dùng nút Tải Ảnh!", "error");
+        showToast("Không thể truy cập Camera (trình duyệt chặn quyền). Hãy cấp quyền Camera hoặc dùng nút Tải Ảnh!", "warning");
       }
     }
 
     function stopCamera() {
       state.isCountingDown = false;
+      stopMainCameraFrameRelay();
       if (state.cameraStream) {
         state.cameraStream.getTracks().forEach((t) => t.stop());
         state.cameraStream = null;
@@ -3502,7 +3660,6 @@ function doGet(e) {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
 
-      // Nền giấy
       ctx.fillStyle = fTheme.paperBg;
       ctx.fillRect(0, 0, W, H);
 
@@ -3510,7 +3667,6 @@ function doGet(e) {
       const innerX = margin + 36;
       const innerW = W - innerX * 2;
 
-      // Dòng trên cùng
       const topLeftTxt = document.getElementById("paper-top-left-label")?.textContent || "ẤN BẢN ĐẶC BIỆT • MÙA GIÁNG SINH";
       const topRightTxt = document.getElementById("paper-top-right-label")?.textContent || "GIÁNG SINH 2026 • HTTL TRUNG TÍN";
       ctx.fillStyle = fTheme.secondaryInk;
@@ -3527,7 +3683,6 @@ function doGet(e) {
       ctx.lineTo(W - innerX, margin + 68);
       ctx.stroke();
 
-      // Măng-sét
       const kickerTxt = document.getElementById("paper-church-name")?.textContent || "HỘI THÁNH TIN LÀNH TRUNG TÍN";
       ctx.textAlign = "center";
       ctx.fillStyle = fTheme.accentColor;
@@ -3549,7 +3704,6 @@ function doGet(e) {
       ctx.font = "italic 25px 'Playfair Display', Georgia, serif";
       ctx.fillText(subTxt, W / 2, margin + 242);
 
-      // Đường kẻ đôi
       ctx.strokeStyle = fTheme.outerBorder;
       ctx.lineWidth = 4;
       ctx.beginPath();
@@ -3562,7 +3716,6 @@ function doGet(e) {
       ctx.lineTo(W - innerX, margin + 275);
       ctx.stroke();
 
-      // Badge & Tiêu đề chính
       const badgeText = document.getElementById("paper-theme-badge")?.textContent || "CHỦ ĐỀ GIÁNG SINH NĂM NAY";
       ctx.font = "800 21px 'Be Vietnam Pro', sans-serif";
       const badgeW = Math.max(410, ctx.measureText(badgeText).width + 64);
@@ -3631,7 +3784,6 @@ function doGet(e) {
 
         cursorY = gridY + gridH + 22;
 
-        // Chú thích
         ctx.font = "italic 27px 'Playfair Display', Georgia, serif";
         const capLines = wrapCanvasText(ctx, caption, innerW - 36).slice(0, 3);
         const capLineHeight = 36;
@@ -3654,7 +3806,6 @@ function doGet(e) {
         ctx.lineTo(W - innerX, cursorY);
         ctx.stroke();
 
-        // 2 cột bên dưới
         const colsTopY = cursorY + 34;
         const colHalfW = innerW / 2 - 26;
 
@@ -3969,7 +4120,6 @@ function doGet(e) {
         cursorY += 985;
       }
 
-      // Chân trang
       const footerLineY = cursorY;
       ctx.strokeStyle = fTheme.outerBorder;
       ctx.lineWidth = 3;
@@ -4106,7 +4256,6 @@ function doGet(e) {
               driveSyncText.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> Đã lưu kho Admin &amp; gửi 1 bản lên Drive!`;
             }
           } catch (err) {
-            console.warn("Drive upload notice:", err);
             driveSyncText.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> Đã lưu kho Admin! Bấm "Mở Drive" để kiểm tra thư mục.`;
           }
         }
