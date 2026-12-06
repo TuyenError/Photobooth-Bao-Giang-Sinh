@@ -233,7 +233,7 @@
   <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
     <!-- CỘT TRÁI: BẢNG ĐIỀU KHIỂN -->
     <section class="lg:col-span-5 bg-[#211a17] border border-[#382c26] rounded-2xl p-5 space-y-6 shadow-2xl">
-      <!-- 0. BỘ SƯU TẬP 16 MẪU FRAME & BỐ CỤC ẤN PHẨM -->
+      <!-- 0. BỘ SƯU TẬP 17 MẪU FRAME & BỐ CỤC ẤN PHẨM -->
       <div class="space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-xs font-bold uppercase tracking-wider text-[#e8dfd5] flex items-center gap-1.5">
@@ -483,7 +483,7 @@
             />
           </div>
           <div>
-            <label class="block text-[11px] text-[#b5a79c] mb-1">Tiêu đề chính:</label>
+            <label class="block text-[11px] text-[#b5a79c] mb-1">Chủ đề chính:</label>
             <input
               id="input-headline"
               type="text"
@@ -870,7 +870,7 @@
           </div>
           <div>
             <h3 class="font-bold text-base sm:text-lg text-white">Trang Quản Trị &amp; Lưu Trữ Ảnh Photobooth</h3>
-            <p class="text-xs text-[#b5a79c]">Hội Thánh Tin Lành Trung Tín &bull; Quản lý kho ảnh khách &amp; kết nối Google Drive</p>
+            <p class="text-xs text-[#b5a79c]">Hội Thánh Tin Lành Trung Tín &bull; Xã Đông Khánh Sơn &bull; Giáng Sinh 22.12.2026</p>
           </div>
         </div>
 
@@ -1083,7 +1083,7 @@ function doGet(e) {
         </div>
         <div class="md:col-span-6 flex flex-col items-center text-center space-y-4">
           <span class="px-4 py-1 rounded-full bg-[#8c1d1d] text-white text-xs font-bold uppercase tracking-widest">
-            HỘI THÁNH TIN LÀNH TRUNG TÍN
+            HỘI THÁNH TIN LÀNH TRUNG TÍN • 22.12.2026
           </span>
           <h2 class="font-newspaper-title text-2xl sm:text-3xl font-black text-white">
             Quét Mã QR Để Tải Ảnh Về Máy!
@@ -1092,7 +1092,7 @@ function doGet(e) {
             <div id="guest-qrcode-box"></div>
           </div>
           <p class="text-sm text-amber-200 font-medium">
-            Mở Camera điện thoại và hướng vào mã QR trên màn hình để nhận ấn phẩm kỷ niệm của bạn.
+            Mở Camera điện thoại và hướng vào mã QR trên màn hình để nhận ấn phẩm kỷ niệm Chúa Jesus Đã Đến.
           </p>
         </div>
       </div>
@@ -1101,12 +1101,28 @@ function doGet(e) {
 
   <script>
     // =========================================================================
-    // 1. CẤU HÌNH HỆ THỐNG & DỮ LIỆU 16 MẪU FRAME
+    // 1. CẤU HÌNH HỆ THỐNG & DỮ LIỆU 17 MẪU FRAME
     // =========================================================================
     const DRIVE_FOLDER_ID = "1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow";
     const DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1QncbQ2qr9_uvJ1FRHFPKJYzhNv0uPfow?usp=sharing";
     const DEFAULT_GAS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbx_tuyenerror_httl_trungtin/exec";
     const STORAGE_KEY_GAS = "httl_trungtin_gas_webhook_v1";
+
+    const CHRISTMAS_EVENT_TEXTS = {
+      topLeft: "ẤN BẢN ĐẶC BIỆT • MÙA GIÁNG SINH",
+      topRight: "GIÁNG SINH 2026 • HTTL TRUNG TÍN",
+      kicker: "HỘI THÁNH TIN LÀNH TRUNG TÍN",
+      masthead: "TIN LÀNH GIÁNG SINH",
+      subtitle: "Ấn phẩm kỷ niệm & chụp ảnh lưu niệm mùa Đấng Christ giáng thế",
+      badge: "CHỦ ĐỀ GIÁNG SINH NĂM NAY",
+      headline: "CHÚA JESUS ĐÃ ĐẾN",
+      caption: "Mừng ngày Chúa Jesus đã đến — Món quà yêu thương lớn lao nhất mà Đức Chúa Trời ban cho nhân loại.",
+      col1Label: "THÔNG ĐIỆP GIÁNG SINH",
+      col1Text: "Kỷ niệm đêm Thánh Chúa Jesus đã đến tại Hội Thánh Tin Lành Trung Tín — Nguyện ánh sáng và bình an của Ngài luôn đồng hành cùng bạn.",
+      col2Label: "LỜI CHÚA DẪN LỐI",
+      col2Text: "Lu-ca 2:10-11 — 'Thiên-sứ bèn phán rằng: Đừng sợ chi; vì nầy, ta báo cho các ngươi một tin lành, sẽ là một sự vui-mừng lớn cho muôn dân; ấy là hôm nay tại thành Đa-vít đã sanh cho các ngươi một Đấng Cứu-thế, là Christ, là Chúa.'",
+      signature: "Gia đình Hội Thánh Trung Tín"
+    };
 
     const CHRISTMAS_FRAMES = [
       {
@@ -1129,23 +1145,9 @@ function doGet(e) {
         badgeBg: "#8c1d1d",
         badgeText: "#ffffff",
         slotBg: "#dfd6c3",
-        motto: "✦  CHÚA JESUS ĐÃ ĐẾN • 22.12.2026 ✦",
+        motto: "✦ CHÚA JESUS ĐÃ ĐẾN • 22.12.2026 ✦",
         ornamentType: "classic",
-        presetTexts: {
-          topLeft: "ẤN BẢN ĐẶC BIỆT • MÙA GIÁNG SINH",
-          topRight: "GIÁNG SINH 2026 • HTTL TRUNG TÍN",
-          kicker: "HỘI THÁNH TIN LÀNH TRUNG TÍN",
-          masthead: "TIN LÀNH GIÁNG SINH",
-          subtitle: "Ấn phẩm kỷ niệm & chụp ảnh lưu niệm mùa Đấng Christ giáng thế",
-          badge: "CHỦ ĐỀ GIÁNG SINH NĂM NAY",
-          headline: "CHÚA JESUS ĐÃ ĐẾN",
-          caption: "Mừng ngày Chúa Jesus đã đến — Món quà yêu thương lớn lao nhất mà Đức Chúa Trời ban cho nhân loại.",
-          col1Label: "THÔNG ĐIỆP GIÁNG SINH",
-          col1Text: "Kỷ niệm đêm Thánh Chúa Jesus đã đến tại Hội Thánh Tin Lành Trung Tín — Nguyện ánh sáng và bình an của Ngài luôn đồng hành cùng bạn.",
-          col2Label: "LỜI CHÚA DẪN LỐI",
-          col2Text: "Lu-ca 2:10-11 — 'Thiên-sứ bèn phán rằng: Đừng sợ chi; vì nầy, ta báo cho các ngươi một tin lành, sẽ là một sự vui-mừng lớn cho muôn dân; ấy là hôm nay tại thành Đa-vít đã sanh cho các ngươi một Đấng Cứu-thế, là Christ, là Chúa.'",
-          signature: "Gia đình Hội Thánh Trung Tín"
-        }
+        presetTexts: CHRISTMAS_EVENT_TEXTS
       },
       {
         id: "bethlehem-night",
@@ -1167,8 +1169,9 @@ function doGet(e) {
         badgeBg: "#ca8a04",
         badgeText: "#0f172a",
         slotBg: "#1e293b",
-        motto: "✦ VINH HIỂN NƠI RẤT CAO ✦",
-        ornamentType: "stars"
+        motto: "✦ CHÚA JESUS ĐÃ ĐẾN • 22.12.2026 ✦",
+        ornamentType: "stars",
+        presetTexts: CHRISTMAS_EVENT_TEXTS
       },
       {
         id: "pine-gold",
@@ -1190,8 +1193,9 @@ function doGet(e) {
         badgeBg: "#b45309",
         badgeText: "#ffffff",
         slotBg: "#1f4736",
-        motto: "✦ GIÁNG SINH PHƯỚC HẠNH ✦",
-        ornamentType: "pine"
+        motto: "✦ CHÚA JESUS ĐÃ ĐẾN • 22.12.2026 ✦",
+        ornamentType: "pine",
+        presetTexts: CHRISTMAS_EVENT_TEXTS
       },
       {
         id: "crimson-velvet",
@@ -1213,8 +1217,9 @@ function doGet(e) {
         badgeBg: "#d97706",
         badgeText: "#ffffff",
         slotBg: "#450a0a",
-        motto: "✦ TÌNH YÊU ĐẤNG CHRIST ✦",
-        ornamentType: "holly"
+        motto: "✦ CHÚA JESUS ĐÃ ĐẾN • 22.12.2026 ✦",
+        ornamentType: "holly",
+        presetTexts: CHRISTMAS_EVENT_TEXTS
       },
       {
         id: "winter-snow",
@@ -1236,8 +1241,9 @@ function doGet(e) {
         badgeBg: "#1d4ed8",
         badgeText: "#ffffff",
         slotBg: "#dbeafe",
-        motto: "✦ BÌNH AN DƯỚI ĐẤT ✦",
-        ornamentType: "snow"
+        motto: "✦ CHÚA JESUS ĐÃ ĐẾN • 22.12.2026 ✦",
+        ornamentType: "snow",
+        presetTexts: CHRISTMAS_EVENT_TEXTS
       },
       {
         id: "golden-light",
@@ -1259,8 +1265,9 @@ function doGet(e) {
         badgeBg: "#92400e",
         badgeText: "#fef3c7",
         slotBg: "#ead9b0",
-        motto: "✦ ÁNH SÁNG THẾ GIAN ✦",
-        ornamentType: "stars"
+        motto: "✦ CHÚA JESUS ĐÃ ĐẾN • 22.12.2026 ✦",
+        ornamentType: "stars",
+        presetTexts: CHRISTMAS_EVENT_TEXTS
       },
       {
         id: "vintage-sepia",
@@ -1282,8 +1289,9 @@ function doGet(e) {
         badgeBg: "#7c2d12",
         badgeText: "#fef3c7",
         slotBg: "#cbb69b",
-        motto: "✦ KỶ NIỆM MÙA GIÁNG SINH ✦",
-        ornamentType: "classic"
+        motto: "✦ CHÚA JESUS ĐÃ ĐẾN • 22.12.2026 ✦",
+        ornamentType: "classic",
+        presetTexts: CHRISTMAS_EVENT_TEXTS
       },
       {
         id: "modern-ivory",
@@ -1305,11 +1313,12 @@ function doGet(e) {
         badgeBg: "#18181b",
         badgeText: "#ffffff",
         slotBg: "#e7e5e4",
-        motto: "✦ EMMANUEL • CHÚA Ở CÙNG ✦",
-        ornamentType: "minimal"
+        motto: "✦ CHÚA JESUS ĐÃ ĐẾN • 22.12.2026 ✦",
+        ornamentType: "minimal",
+        presetTexts: CHRISTMAS_EVENT_TEXTS
       },
 
-      // --- NHÓM 2: 8 MẪU BỐ CỤC BÁO & TẠP CHÍ MỚI ---
+      // --- NHÓM 2: 9 MẪU BỐ CỤC BÁO & TẠP CHÍ MỚI ---
       {
         id: "music-wanna-be-yours",
         category: "editorial",
@@ -1524,7 +1533,7 @@ function doGet(e) {
         ornamentType: "classic",
         presetTexts: {
           topLeft: "WELCOME TO YOUR NEWS PHOTOBOOTH",
-          topRight: "CHECKIN - BOOTH • VIỆT NAM",
+          topRight: "CHECKIN - BOOTH • ĐÔNG KHÁNH SƠN",
           kicker: "ẤN PHẨM CHECK-IN ĐỊA DANH",
           masthead: "VIỆT NAM TƯƠI ĐẸP",
           subtitle: "Đi là nhớ — Chụp là đẹp — Không lòng vòng!",
@@ -1685,7 +1694,7 @@ function doGet(e) {
     }
 
     // =========================================================================
-    // 2. BỘ CHỌN 16 MẪU FRAME & ĐỔI BỐ CỤC ẤN PHẨM
+    // 2. BỘ CHỌN 17 MẪU FRAME & ĐỔI BỐ CỤC ẤN PHẨM
     // =========================================================================
     function switchFrameCategory(cat) {
       state.frameCategory = cat;
@@ -1737,8 +1746,7 @@ function doGet(e) {
     }
 
     function applyPresetTextsFromFrame(frame) {
-      const defaultChristmasTexts = CHRISTMAS_FRAMES[0].presetTexts;
-      const texts = frame.presetTexts || defaultChristmasTexts;
+      const texts = frame.presetTexts || CHRISTMAS_EVENT_TEXTS;
 
       const mastInput = document.getElementById("input-masthead");
       const headInput = document.getElementById("input-headline");
@@ -1789,6 +1797,15 @@ function doGet(e) {
 
       applyPresetTextsFromFrame(frame);
 
+      if (frame.mirrorFirstSlotToSecond && state.slots[0].img) {
+        state.slots[1] = {
+          img: state.slots[0].img,
+          zoom: state.slots[0].zoom,
+          offsetX: state.slots[0].offsetX,
+          offsetY: state.slots[0].offsetY
+        };
+      }
+
       if (frame.suggestedLayout && frame.suggestedLayout !== state.layout) {
         setLayout(frame.suggestedLayout);
       }
@@ -1796,8 +1813,9 @@ function doGet(e) {
       renderFrameSelectorGrid();
       applyFrameThemeToPaper();
       renderPaperPhotoGrid(Boolean(state.cameraStream));
+      renderReviewStrip();
       broadcastStateToGuest();
-      showToast(`Đã chọn mẫu "${frame.name}" kèm nội dung & bố cục riêng!`, "info");
+      showToast(`Đã chọn mẫu "${frame.name}"!`, "info");
     }
 
     function applyFrameThemeToPaper() {
@@ -1817,28 +1835,36 @@ function doGet(e) {
         outerFrame.style.borderWidth = f.outerBorderStyle === "double" ? "4px" : "2px";
       }
 
+      const isWanted = f.layoutMode === "wanted-poster";
       const topMeta = document.getElementById("paper-top-meta");
+      const churchName = document.getElementById("paper-church-name");
+      const mastheadTitle = document.getElementById("paper-masthead-title");
+      const mastheadSub = document.getElementById("paper-masthead-subtitle");
+      const doubleDivider = document.getElementById("paper-double-divider");
+      const themeSec = document.getElementById("paper-theme-section");
+      const mastheadWrap = mastheadTitle ? mastheadTitle.parentElement : null;
+
+      if (topMeta) topMeta.classList.toggle("hidden", isWanted);
+      if (mastheadWrap) mastheadWrap.classList.toggle("hidden", isWanted);
+      if (doubleDivider) doubleDivider.classList.toggle("hidden", isWanted);
+      if (themeSec) themeSec.classList.toggle("hidden", isWanted);
+
       if (topMeta) {
         topMeta.style.color = f.secondaryInk;
         topMeta.style.borderColor = f.innerDivider;
       }
 
-      const churchName = document.getElementById("paper-church-name");
       if (churchName) churchName.style.color = f.accentColor;
 
-      const mastheadTitle = document.getElementById("paper-masthead-title");
       if (mastheadTitle) mastheadTitle.style.color = f.primaryInk;
 
-      const mastheadSub = document.getElementById("paper-masthead-subtitle");
       if (mastheadSub) mastheadSub.style.color = f.secondaryInk;
 
-      const doubleDivider = document.getElementById("paper-double-divider");
       if (doubleDivider) {
         doubleDivider.style.borderTopColor = f.outerBorder;
         doubleDivider.style.borderBottomColor = f.outerBorder;
       }
 
-      const themeSec = document.getElementById("paper-theme-section");
       if (themeSec) themeSec.style.borderColor = f.innerDivider;
 
       const themeBadge = document.getElementById("paper-theme-badge");
@@ -1928,7 +1954,6 @@ function doGet(e) {
     let guestRemoteCanvas = null;
     let guestCameraStartingPromise = null;
     let guestCameraPermissionDenied = false;
-    let guestFallbackFrameImg = null;
     let mainRelayInterval = null;
 
     function sendSyncPacket(packet) {
@@ -2018,9 +2043,9 @@ function doGet(e) {
           masthead: document.getElementById("input-masthead")?.value || "TIN LÀNH GIÁNG SINH",
           subtitle: document.getElementById("paper-masthead-subtitle")?.textContent || "",
           badge: document.getElementById("paper-theme-badge")?.textContent || "",
-          headline: document.getElementById("input-headline")?.value || "NGÔI LỜI TRỞ NÊN XÁC THỊT",
+          headline: document.getElementById("input-headline")?.value || "CHÚA JESUS ĐÃ ĐẾN",
           caption: document.getElementById("input-caption")?.value || "",
-          col1Label: document.getElementById("paper-msg-label")?.textContent || "THÔNG ĐIỆP GIÁNG SINH",
+          col1Label: document.getElementById("paper-msg-label")?.textContent || "THỜI GIAN & ĐỊA ĐIỂM",
           col2Label: document.getElementById("paper-scrip-label")?.textContent || "LỜI CHÚA DẪN LỐI",
           message: document.getElementById("input-message")?.value || "",
           scripture: document.getElementById("input-scripture")?.value || "",
@@ -2320,7 +2345,7 @@ function doGet(e) {
       if (frame.category !== state.frameCategory) {
         switchGuestFrameCategory(frame.category);
       }
-      const texts = frame.presetTexts || CHRISTMAS_FRAMES[0].presetTexts;
+      const texts = frame.presetTexts || CHRISTMAS_EVENT_TEXTS;
       document.getElementById("paper-top-left-label").textContent = texts.topLeft;
       document.getElementById("paper-top-right-label").textContent = texts.topRight;
       document.getElementById("paper-church-name").textContent = texts.kicker;
@@ -2650,8 +2675,11 @@ function doGet(e) {
         state.activeSlot = 0;
       }
 
+      const activeFrame = getActiveFrameTheme();
+      const displayShotCount = activeFrame.mirrorFirstSlotToSecond ? 1 : num;
+
       document.getElementById("layout-label").textContent = `${num} Khung`;
-      document.getElementById("btn-auto-seq-text").textContent = `Chụp Tự Động ${num} Khung (5s)`;
+      document.getElementById("btn-auto-seq-text").textContent = `Chụp Tự Động ${displayShotCount} Khung (5s)`;
 
       for (let i = 1; i <= 4; i++) {
         const btn = document.getElementById(`btn-layout-${i}`);
@@ -2729,6 +2757,10 @@ function doGet(e) {
     function updateSlotZoom(val) {
       const zoom = Number(val) / 100;
       state.slots[state.activeSlot].zoom = zoom;
+      if (getActiveFrameTheme().mirrorFirstSlotToSecond && state.activeSlot === 0) {
+        state.slots[1].zoom = zoom;
+        applySlotTransformToDom(1);
+      }
       document.getElementById("zoom-value-label").textContent = `${val}%`;
       applySlotTransformToDom(state.activeSlot);
       broadcastStateToGuest();
@@ -2738,6 +2770,12 @@ function doGet(e) {
       state.slots[state.activeSlot].zoom = 1;
       state.slots[state.activeSlot].offsetX = 0;
       state.slots[state.activeSlot].offsetY = 0;
+      if (getActiveFrameTheme().mirrorFirstSlotToSecond && state.activeSlot === 0) {
+        state.slots[1].zoom = 1;
+        state.slots[1].offsetX = 0;
+        state.slots[1].offsetY = 0;
+        applySlotTransformToDom(1);
+      }
       document.getElementById("zoom-slider").value = 100;
       document.getElementById("zoom-value-label").textContent = "100%";
       applySlotTransformToDom(state.activeSlot);
@@ -2755,7 +2793,7 @@ function doGet(e) {
       document.getElementById("paper-masthead-title").textContent =
         document.getElementById("input-masthead").value.trim() || "TIN LÀNH GIÁNG SINH";
       document.getElementById("paper-theme-heading").textContent =
-        document.getElementById("input-headline").value.trim() || "NGÔI LỜI TRỞ NÊN XÁC THỊT";
+        document.getElementById("input-headline").value.trim() || "CHÚA JESUS ĐÃ ĐẾN";
       document.getElementById("paper-caption").textContent =
         document.getElementById("input-caption").value.trim() || "";
       document.getElementById("paper-message").textContent =
@@ -2763,7 +2801,7 @@ function doGet(e) {
       document.getElementById("paper-scripture").textContent =
         document.getElementById("input-scripture").value.trim() || "";
       document.getElementById("paper-signature").textContent =
-        document.getElementById("input-signature").value.trim() || "Gia đình Hội Thánh Trung Tín";
+        document.getElementById("input-signature").value.trim() || "HTTL Trung Tín • Đông Khánh Sơn";
 
       if (getActiveFrameTheme().layoutMode !== "standard") {
         renderPaperPhotoGrid(Boolean(state.cameraStream));
@@ -2839,6 +2877,11 @@ function doGet(e) {
         state.slots[idx].offsetX = origX + dx;
         state.slots[idx].offsetY = origY + dy;
         applySlotTransformToDom(idx);
+        if (getActiveFrameTheme().mirrorFirstSlotToSecond && idx === 0) {
+          state.slots[1].offsetX = origX + dx;
+          state.slots[1].offsetY = origY + dy;
+          applySlotTransformToDom(1);
+        }
       });
 
       slot.addEventListener("pointerup", () => {
@@ -3509,6 +3552,9 @@ function doGet(e) {
       const img = new Image();
       img.onload = () => {
         state.slots[slotIndex] = { img, zoom: 1, offsetX: 0, offsetY: 0 };
+        if (getActiveFrameTheme().mirrorFirstSlotToSecond && slotIndex === 0) {
+          state.slots[1] = { img, zoom: 1, offsetX: 0, offsetY: 0 };
+        }
         const keepLiveCam = Boolean(state.cameraStream);
         renderPaperPhotoGrid(keepLiveCam);
         renderReviewStrip();
@@ -3540,15 +3586,17 @@ function doGet(e) {
       if (state.isCountingDown) return;
       state.isCountingDown = true;
 
-      for (let i = 0; i < state.layout; i++) {
+      const totalShots = getActiveFrameTheme().mirrorFirstSlotToSecond ? 1 : state.layout;
+
+      for (let i = 0; i < totalShots; i++) {
         if (!state.isCountingDown) break;
         selectSlot(i);
         renderPaperPhotoGrid(true);
-        const ok = await runCountdown(5, `Chụp Ô ${i + 1} / ${state.layout}`);
+        const ok = await runCountdown(5, `Chụp Ô ${i + 1} / ${totalShots}`);
         if (!ok) break;
         playShutterSound();
         captureVideoFrameToSlot(i);
-        if (i < state.layout - 1) {
+        if (i < totalShots - 1) {
           await new Promise((r) => setTimeout(r, 900));
         }
       }
@@ -3602,6 +3650,9 @@ function doGet(e) {
           const img = new Image();
           img.onload = () => {
             state.slots[targetSlot] = { img, zoom: 1, offsetX: 0, offsetY: 0 };
+            if (getActiveFrameTheme().mirrorFirstSlotToSecond && targetSlot === 0 && files.length === 1) {
+              state.slots[1] = { img, zoom: 1, offsetX: 0, offsetY: 0 };
+            }
             renderPaperPhotoGrid(Boolean(state.cameraStream));
             renderReviewStrip();
             broadcastStateToGuest();
@@ -3705,12 +3756,14 @@ function doGet(e) {
           drawH = w / imgRatio;
         }
 
-        const previewGrid = document.getElementById("paper-photo-grid");
-        const refWidth = previewGrid && previewGrid.clientWidth > 0 ? previewGrid.clientWidth : 580;
-        const scaleRatio = w / (refWidth / (state.layout >= 2 ? 2 : 1));
+        const domSlotEl = document.querySelector(`#newspaper-wrapper .photo-slot[data-slot-index="${slotIdx}"]`);
+        const domSlotW = domSlotEl && domSlotEl.clientWidth > 0 ? domSlotEl.clientWidth : 300;
+        const domSlotH = domSlotEl && domSlotEl.clientHeight > 0 ? domSlotEl.clientHeight : 225;
+        const scaleRatioX = w / domSlotW;
+        const scaleRatioY = h / domSlotH;
 
-        const cx = x + w / 2 + slot.offsetX * scaleRatio;
-        const cy = y + h / 2 + slot.offsetY * scaleRatio;
+        const cx = x + w / 2 + slot.offsetX * scaleRatioX;
+        const cy = y + h / 2 + slot.offsetY * scaleRatioY;
 
         ctx.translate(cx, cy);
         ctx.scale(slot.zoom, slot.zoom);
@@ -3742,7 +3795,7 @@ function doGet(e) {
       const fTheme = getActiveFrameTheme();
       const canvas = document.getElementById("export-canvas");
       const W = 1500;
-      const H = 2050;
+      const H = 2200;
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext("2d");
@@ -3755,90 +3808,97 @@ function doGet(e) {
       const margin = 52;
       const innerX = margin + 36;
       const innerW = W - innerX * 2;
-
-      const topLeftTxt = document.getElementById("paper-top-left-label")?.textContent || "ẤN BẢN ĐẶC BIỆT • MÙA GIÁNG SINH";
-      const topRightTxt = document.getElementById("paper-top-right-label")?.textContent || "GIÁNG SINH 2026 • HTTL TRUNG TÍN";
-      ctx.fillStyle = fTheme.secondaryInk;
-      ctx.font = "700 20px 'Be Vietnam Pro', sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText(topLeftTxt, innerX, margin + 52);
-      ctx.textAlign = "right";
-      ctx.fillText(topRightTxt, W - innerX, margin + 52);
-
-      ctx.strokeStyle = fTheme.innerDivider;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(innerX, margin + 68);
-      ctx.lineTo(W - innerX, margin + 68);
-      ctx.stroke();
-
-      const kickerTxt = document.getElementById("paper-church-name")?.textContent || "HỘI THÁNH TIN LÀNH TRUNG TÍN";
-      ctx.textAlign = "center";
-      ctx.fillStyle = fTheme.accentColor;
-      ctx.font = "800 24px 'Be Vietnam Pro', sans-serif";
-      ctx.fillText(kickerTxt, W / 2, margin + 112);
+      const isWanted = fTheme.layoutMode === "wanted-poster";
 
       const masthead = document.getElementById("input-masthead").value.trim() || "TIN LÀNH GIÁNG SINH";
-      ctx.fillStyle = fTheme.primaryInk;
-      let mastFontSize = 90;
-      ctx.font = `900 ${mastFontSize}px 'Playfair Display', Georgia, serif`;
-      while (ctx.measureText(masthead).width > innerW - 20 && mastFontSize > 48) {
-        mastFontSize -= 4;
-        ctx.font = `900 ${mastFontSize}px 'Playfair Display', Georgia, serif`;
-      }
-      ctx.fillText(masthead, W / 2, margin + 202);
-
-      const subTxt = document.getElementById("paper-masthead-subtitle")?.textContent || "";
-      ctx.fillStyle = fTheme.secondaryInk;
-      ctx.font = "italic 25px 'Playfair Display', Georgia, serif";
-      ctx.fillText(subTxt, W / 2, margin + 242);
-
-      ctx.strokeStyle = fTheme.outerBorder;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(innerX, margin + 266);
-      ctx.lineTo(W - innerX, margin + 266);
-      ctx.stroke();
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(innerX, margin + 275);
-      ctx.lineTo(W - innerX, margin + 275);
-      ctx.stroke();
-
-      const badgeText = document.getElementById("paper-theme-badge")?.textContent || "CHỦ ĐỀ GIÁNG SINH NĂM NAY";
-      ctx.font = "800 21px 'Be Vietnam Pro', sans-serif";
-      const badgeW = Math.max(410, ctx.measureText(badgeText).width + 64);
-      const badgeH = 44;
-      ctx.fillStyle = fTheme.badgeBg;
-      ctx.fillRect((W - badgeW) / 2, margin + 298, badgeW, badgeH);
-      ctx.fillStyle = fTheme.badgeText;
-      ctx.fillText(badgeText, W / 2, margin + 327);
-
       const headline = document.getElementById("input-headline").value.trim() || "NGÔI LỜI TRỞ NÊN XÁC THỊT";
-      ctx.fillStyle = fTheme.primaryInk;
-      let headFontSize = 56;
-      ctx.font = `900 ${headFontSize}px 'Playfair Display', Georgia, serif`;
-      while (ctx.measureText(headline).width > innerW - 20 && headFontSize > 34) {
-        headFontSize -= 3;
-        ctx.font = `900 ${headFontSize}px 'Playfair Display', Georgia, serif`;
-      }
-      ctx.fillText(headline, W / 2, margin + 398);
-
-      ctx.strokeStyle = fTheme.innerDivider;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(innerX, margin + 422);
-      ctx.lineTo(W - innerX, margin + 422);
-      ctx.stroke();
-
-      const bodyStartY = margin + 444;
       const caption = document.getElementById("input-caption").value.trim() || "";
       const msgLabel = document.getElementById("paper-msg-label")?.textContent || "THÔNG ĐIỆP GIÁNG SINH";
       const message = document.getElementById("input-message").value.trim() || "";
       const scripLabel = document.getElementById("paper-scrip-label")?.textContent || "LỜI CHÚA DẪN LỐI";
       const scripture = document.getElementById("input-scripture").value.trim() || "";
 
-      let cursorY = bodyStartY;
+      let cursorY = margin + 40;
+
+      if (!isWanted) {
+        // 1. Top meta
+        const topLeftTxt = document.getElementById("paper-top-left-label")?.textContent || "ẤN BẢN ĐẶC BIỆT • MÙA GIÁNG SINH";
+        const topRightTxt = document.getElementById("paper-top-right-label")?.textContent || "GIÁNG SINH 2026 • HTTL TRUNG TÍN";
+        ctx.fillStyle = fTheme.secondaryInk;
+        ctx.font = "700 20px 'Be Vietnam Pro', sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(topLeftTxt, innerX, margin + 52);
+        ctx.textAlign = "right";
+        ctx.fillText(topRightTxt, W - innerX, margin + 52);
+
+        ctx.strokeStyle = fTheme.innerDivider;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(innerX, margin + 68);
+        ctx.lineTo(W - innerX, margin + 68);
+        ctx.stroke();
+
+        // 2. Kicker & Masthead
+        const kickerTxt = document.getElementById("paper-church-name")?.textContent || "HỘI THÁNH TIN LÀNH TRUNG TÍN";
+        ctx.textAlign = "center";
+        ctx.fillStyle = fTheme.accentColor;
+        ctx.font = "800 24px 'Be Vietnam Pro', sans-serif";
+        ctx.fillText(kickerTxt, W / 2, margin + 112);
+
+        ctx.fillStyle = fTheme.primaryInk;
+        let mastFontSize = 90;
+        ctx.font = `900 ${mastFontSize}px 'Playfair Display', Georgia, serif`;
+        while (ctx.measureText(masthead).width > innerW - 20 && mastFontSize > 48) {
+          mastFontSize -= 4;
+          ctx.font = `900 ${mastFontSize}px 'Playfair Display', Georgia, serif`;
+        }
+        ctx.fillText(masthead, W / 2, margin + 202);
+
+        const subTxt = document.getElementById("paper-masthead-subtitle")?.textContent || "";
+        ctx.fillStyle = fTheme.secondaryInk;
+        ctx.font = "italic 24px 'Playfair Display', Georgia, serif";
+        ctx.fillText(subTxt, W / 2, margin + 242);
+
+        ctx.strokeStyle = fTheme.outerBorder;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(innerX, margin + 266);
+        ctx.lineTo(W - innerX, margin + 266);
+        ctx.stroke();
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(innerX, margin + 275);
+        ctx.lineTo(W - innerX, margin + 275);
+        ctx.stroke();
+
+        // 3. Badge & Headline
+        const badgeText = document.getElementById("paper-theme-badge")?.textContent || "CHỦ ĐỀ GIÁNG SINH NĂM NAY";
+        ctx.font = "800 21px 'Be Vietnam Pro', sans-serif";
+        const badgeW = Math.max(410, ctx.measureText(badgeText).width + 64);
+        const badgeH = 44;
+        ctx.fillStyle = fTheme.badgeBg;
+        ctx.fillRect((W - badgeW) / 2, margin + 298, badgeW, badgeH);
+        ctx.fillStyle = fTheme.badgeText;
+        ctx.fillText(badgeText, W / 2, margin + 327);
+
+        ctx.fillStyle = fTheme.primaryInk;
+        let headFontSize = 58;
+        ctx.font = `900 ${headFontSize}px 'Playfair Display', Georgia, serif`;
+        while (ctx.measureText(headline).width > innerW - 20 && headFontSize > 34) {
+          headFontSize -= 3;
+          ctx.font = `900 ${headFontSize}px 'Playfair Display', Georgia, serif`;
+        }
+        ctx.fillText(headline, W / 2, margin + 398);
+
+        ctx.strokeStyle = fTheme.innerDivider;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(innerX, margin + 422);
+        ctx.lineTo(W - innerX, margin + 422);
+        ctx.stroke();
+
+        cursorY = margin + 444;
+      }
 
       if (fTheme.layoutMode === "standard") {
         const gridX = innerX;
@@ -3873,9 +3933,9 @@ function doGet(e) {
 
         cursorY = gridY + gridH + 22;
 
-        ctx.font = "italic 27px 'Playfair Display', Georgia, serif";
+        ctx.font = "italic 26px 'Playfair Display', Georgia, serif";
         const capLines = wrapCanvasText(ctx, caption, innerW - 36).slice(0, 3);
-        const capLineHeight = 36;
+        const capLineHeight = 35;
         const capBlockH = Math.max(44, capLines.length * capLineHeight);
 
         ctx.fillStyle = fTheme.accentColor;
@@ -3884,7 +3944,7 @@ function doGet(e) {
         ctx.fillStyle = fTheme.primaryInk;
         ctx.textAlign = "left";
         capLines.forEach((line, idx) => {
-          ctx.fillText(line, innerX + 24, cursorY + 27 + idx * capLineHeight);
+          ctx.fillText(line, innerX + 24, cursorY + 26 + idx * capLineHeight);
         });
 
         cursorY += capBlockH + 22;
@@ -3903,10 +3963,10 @@ function doGet(e) {
         ctx.fillText(msgLabel, innerX, colsTopY);
 
         ctx.fillStyle = fTheme.primaryInk;
-        ctx.font = "27px 'Playfair Display', Georgia, serif";
+        ctx.font = "25px 'Playfair Display', Georgia, serif";
         const msgLines = wrapCanvasText(ctx, message, colHalfW).slice(0, 4);
         msgLines.forEach((line, idx) => {
-          ctx.fillText(line, innerX, colsTopY + 36 + idx * 35);
+          ctx.fillText(line, innerX, colsTopY + 36 + idx * 34);
         });
 
         const rightColX = W / 2 + 24;
@@ -3915,14 +3975,14 @@ function doGet(e) {
         ctx.fillText(scripLabel, rightColX, colsTopY);
 
         ctx.fillStyle = fTheme.primaryInk;
-        ctx.font = "italic 27px 'Playfair Display', Georgia, serif";
+        ctx.font = "italic 25px 'Playfair Display', Georgia, serif";
         const scripLines = wrapCanvasText(ctx, scripture, colHalfW).slice(0, 4);
         scripLines.forEach((line, idx) => {
-          ctx.fillText(line, rightColX, colsTopY + 36 + idx * 35);
+          ctx.fillText(line, rightColX, colsTopY + 36 + idx * 34);
         });
 
         const maxColLines = Math.max(msgLines.length, scripLines.length, 2);
-        const colBottomY = colsTopY + 36 + maxColLines * 35 + 14;
+        const colBottomY = colsTopY + 36 + maxColLines * 34 + 14;
 
         ctx.strokeStyle = fTheme.innerDivider;
         ctx.lineWidth = 2;
@@ -3987,7 +4047,7 @@ function doGet(e) {
         ctx.lineTo(rightX + colW - 16, cursorY + 48);
         ctx.stroke();
         ctx.font = "700 22px 'Playfair Display', Georgia, serif";
-        wrapCanvasText(ctx, "The ONLY way to make your memories officially newsworthy.", colW - 28).forEach((ln, i) => {
+        wrapCanvasText(ctx, "The ONLY way to make your memories newsworthy.", colW - 28).forEach((ln, i) => {
           ctx.fillText(ln, rightX + colW / 2, cursorY + 86 + i * 30);
         });
 
@@ -4147,7 +4207,46 @@ function doGet(e) {
         });
         drawSlotImageCover(ctx, 1, innerX + txtW, cursorY, 440, 320, fTheme);
         cursorY += 345;
-      } else if (fTheme.layoutMode === "vietnam-checkin" || fTheme.layoutMode === "staggered-duo") {
+      } else if (fTheme.layoutMode === "vietnam-checkin") {
+        const heroH = 740;
+        drawSlotImageCover(ctx, 0, innerX, cursorY, innerW, heroH, fTheme);
+        cursorY += heroH + 34;
+
+        ctx.fillStyle = fTheme.primaryInk;
+        ctx.font = "800 24px 'Be Vietnam Pro', sans-serif";
+        ctx.textAlign = "left";
+        const leadLines = wrapCanvasText(ctx, caption.toUpperCase(), innerW).slice(0, 2);
+        leadLines.forEach((ln, i) => {
+          ctx.fillText(ln, innerX, cursorY + i * 32);
+        });
+        cursorY += leadLines.length * 32 + 22;
+
+        const halfW = innerW / 2 - 16;
+        drawSlotImageCover(ctx, 1, innerX, cursorY, halfW, 460, fTheme);
+
+        const rightX = innerX + halfW + 32;
+        ctx.fillStyle = "#b91c1c";
+        ctx.font = "800 21px 'Be Vietnam Pro', sans-serif";
+        const tagW = Math.min(halfW, ctx.measureText(`★ ${msgLabel}`).width + 32);
+        ctx.fillRect(rightX, cursorY, tagW, 38);
+        ctx.fillStyle = "#fef08a";
+        ctx.fillText(`★ ${msgLabel}`, rightX + 16, cursorY + 26);
+
+        ctx.fillStyle = fTheme.primaryInk;
+        ctx.font = "24px 'Playfair Display', Georgia, serif";
+        const mLines = wrapCanvasText(ctx, message, halfW).slice(0, 5);
+        mLines.forEach((ln, i) => {
+          ctx.fillText(ln, rightX, cursorY + 74 + i * 33);
+        });
+
+        ctx.font = "italic 24px 'Playfair Display', Georgia, serif";
+        const sStartY = cursorY + 74 + mLines.length * 33 + 16;
+        wrapCanvasText(ctx, scripture, halfW).slice(0, 5).forEach((ln, i) => {
+          ctx.fillText(ln, rightX, sStartY + i * 33);
+        });
+
+        cursorY += 485;
+      } else if (fTheme.layoutMode === "staggered-duo") {
         const halfW = innerW / 2 - 16;
         drawSlotImageCover(ctx, 0, innerX, cursorY, halfW, 470, fTheme);
         ctx.textAlign = "left";
@@ -4208,72 +4307,60 @@ function doGet(e) {
 
         cursorY += 985;
       } else if (fTheme.layoutMode === "wanted-poster") {
-        // Nền giấy truy nã cổ điển phủ kín phần thân
-        ctx.fillStyle = "#d8bc90";
-        ctx.fillRect(innerX - 10, bodyStartY - 360, innerW + 20, 1460);
-
-        // Tiêu đề WANTED cỡ đại
         ctx.textAlign = "center";
         ctx.fillStyle = "#1f160e";
-        let wantedSize = 148;
-        ctx.font = `900 ${wantedSize}px 'Playfair Display', Georgia, serif`;
-        while (ctx.measureText(masthead.toUpperCase()).width > innerW - 20 && wantedSize > 72) {
-          wantedSize -= 4;
-          ctx.font = `900 ${wantedSize}px 'Playfair Display', Georgia, serif`;
-        }
-        ctx.fillText(masthead.toUpperCase(), W / 2, cursorY + 115);
+        ctx.font = "900 132px 'Playfair Display', Georgia, serif";
+        ctx.fillText(masthead.toUpperCase(), W / 2, cursorY + 114);
+        cursorY += 150;
 
-        // Khung ảnh chính giữa
-        const photoY = cursorY + 145;
-        const photoH = 760;
-        drawSlotImageCover(ctx, 0, innerX + 18, photoY, innerW - 36, photoH, fTheme);
+        const photoH = Math.round(innerW * 0.75);
+        drawSlotImageCover(ctx, 0, innerX, cursorY, innerW, photoH, fTheme);
         ctx.strokeStyle = "#3b2818";
         ctx.lineWidth = 6;
-        ctx.strokeRect(innerX + 18, photoY, innerW - 36, photoH);
+        ctx.strokeRect(innerX, cursorY, innerW, photoH);
+        cursorY += photoH + 64;
 
-        // Dòng DEAD OR ALIVE
-        const doaY = photoY + photoH + 68;
         ctx.fillStyle = "#1f160e";
         ctx.font = "900 54px 'Playfair Display', Georgia, serif";
-        ctx.fillText("DEAD   OR   ALIVE", W / 2, doaY);
+        ctx.fillText("DEAD   OR   ALIVE", W / 2, cursorY);
+        cursorY += 78;
 
-        // Dòng tên nhân vật kèm dấu ngoặc trang trí hai bên
-        const nameY = doaY + 95;
-        ctx.font = "400 105px 'Playfair Display', Georgia, serif";
-        ctx.fillText("{", innerX + 42, nameY + 10);
-        ctx.fillText("}", W - innerX - 42, nameY + 10);
+        ctx.font = "300 84px 'Playfair Display', Georgia, serif";
+        ctx.textAlign = "left";
+        ctx.fillText("{", innerX + 10, cursorY);
+        ctx.textAlign = "right";
+        ctx.fillText("}", W - innerX - 10, cursorY);
 
-        let nameSize = 84;
-        ctx.font = `900 ${nameSize}px 'Playfair Display', Georgia, serif`;
-        while (ctx.measureText(headline.toUpperCase()).width > innerW - 160 && nameSize > 42) {
-          nameSize -= 3;
-          ctx.font = `900 ${nameSize}px 'Playfair Display', Georgia, serif`;
+        ctx.textAlign = "center";
+        let wantedNameSize = 72;
+        ctx.font = `900 ${wantedNameSize}px 'Playfair Display', Georgia, serif`;
+        while (ctx.measureText(headline.toUpperCase()).width > innerW - 140 && wantedNameSize > 36) {
+          wantedNameSize -= 3;
+          ctx.font = `900 ${wantedNameSize}px 'Playfair Display', Georgia, serif`;
         }
-        ctx.fillText(headline.toUpperCase(), W / 2, nameY);
+        ctx.fillText(headline.toUpperCase(), W / 2, cursorY - 4);
+        cursorY += 74;
 
-        // Dòng tiền thưởng Berry (฿)
-        const bountyY = nameY + 86;
-        const bountyStr = `฿  ${caption || "400.000.000-"}`;
-        ctx.font = "900 66px 'Playfair Display', Georgia, serif";
-        ctx.fillText(bountyStr, W / 2, bountyY);
+        ctx.font = "900 62px 'Playfair Display', Georgia, serif";
+        ctx.fillText(`฿  ${caption}`, W / 2, cursorY);
+        cursorY += 52;
 
-        // Dòng chữ nhỏ góc trái & chữ MARINE góc phải
-        const bottomWantedY = bountyY + 46;
         ctx.textAlign = "left";
         ctx.fillStyle = "#3b2818";
-        ctx.font = "italic 700 17px 'Playfair Display', Georgia, serif";
-        wrapCanvasText(ctx, message, innerW - 340).slice(0, 3).forEach((ln, idx) => {
-          ctx.fillText(ln, innerX + 24, bottomWantedY + idx * 22);
+        ctx.font = "italic 18px 'Playfair Display', Georgia, serif";
+        const fineLines = wrapCanvasText(ctx, message.toUpperCase(), innerW - 260).slice(0, 3);
+        fineLines.forEach((ln, i) => {
+          ctx.fillText(ln, innerX, cursorY + 18 + i * 24);
         });
 
         ctx.textAlign = "right";
         ctx.fillStyle = "#1f160e";
-        ctx.font = "900 56px 'Playfair Display', Georgia, serif";
-        ctx.fillText((scripture || "MARINE").toUpperCase(), W - innerX - 24, bottomWantedY + 48);
-
-        cursorY = bottomWantedY + 82;
+        ctx.font = "900 48px 'Playfair Display', Georgia, serif";
+        ctx.fillText(scripture.toUpperCase(), W - innerX, cursorY + 60);
+        cursorY += 102;
       }
 
+      // Chân trang
       const footerLineY = cursorY;
       ctx.strokeStyle = fTheme.outerBorder;
       ctx.lineWidth = 3;
@@ -4282,7 +4369,7 @@ function doGet(e) {
       ctx.lineTo(W - innerX, footerLineY);
       ctx.stroke();
 
-      const signature = document.getElementById("input-signature").value.trim() || "Gia đình Hội Thánh Trung Tín";
+      const signature = document.getElementById("input-signature").value.trim() || "HTTL Trung Tín • Đông Khánh Sơn";
       const footerTextY = footerLineY + 46;
       ctx.textAlign = "left";
       ctx.fillStyle = fTheme.primaryInk;
@@ -4290,12 +4377,12 @@ function doGet(e) {
       ctx.fillText("KÝ TÊN:", innerX, footerTextY);
 
       ctx.fillStyle = fTheme.accentColor;
-      ctx.font = "italic 700 28px 'Playfair Display', Georgia, serif";
+      ctx.font = "italic 700 26px 'Playfair Display', Georgia, serif";
       ctx.fillText(signature, innerX + 108, footerTextY);
 
       ctx.textAlign = "right";
       ctx.fillStyle = fTheme.secondaryInk;
-      ctx.font = "800 22px 'Be Vietnam Pro', sans-serif";
+      ctx.font = "800 20px 'Be Vietnam Pro', sans-serif";
       ctx.fillText(fTheme.motto, W - innerX, footerTextY);
 
       const finalH = footerTextY + 34 + margin;
@@ -4365,8 +4452,8 @@ function doGet(e) {
         const record = {
           id: `paper_${Date.now()}`,
           filename,
-          headline: document.getElementById("input-headline").value.trim() || "Ấn Phẩm Photobooth",
-          signature: document.getElementById("input-signature").value.trim() || "Khách mời",
+          headline: document.getElementById("input-headline").value.trim() || "Chúa Jesus Đã Đến",
+          signature: document.getElementById("input-signature").value.trim() || "HTTL Trung Tín",
           createdAt: Date.now(),
           dataUrl,
           driveUrl: ""
@@ -4898,7 +4985,7 @@ function doGet(e) {
         c.fillText("TEST KET NOI PHOTOBOOTH", 45, 95);
         c.fillStyle = "#1c1917";
         c.font = "16px sans-serif";
-        c.fillText("Hoi Thanh Tin Lanh Trung Tin", 75, 130);
+        c.fillText("HTTL Trung Tin - Dong Khanh Son", 55, 130);
 
         const resp = await fetch(url, {
           method: "POST",
